@@ -1,0 +1,20 @@
+<div class="container">
+  <h1>Contacte</h1>
+  <div class="grid grid-2">
+    <section class="card">
+      <h2>Com trobar-nos</h2>
+      <p>{{ site.address }}</p>
+      <p>Telèfon: <a href="tel:{{ site.phone }}">{{ site.phone }}</a></p>
+      <p>Correu: <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+    </section>
+    <section class="card">
+      <h2>Horari</h2>
+      <dl>
+        @for (h of site.hours; track h.days) {
+          <dt>{{ h.days }}</dt>
+          <dd>{{ h.time }}</dd>
+        }
+      </dl>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,135 @@
+<div class="container narrow">
+  <h1>Cita prèvia</h1>
+
+  @if (created(); as c) {
+    <div class="alert alert-ok" role="status">
+      <h2>Cita registrada</h2>
+      <p>El teu codi de cita és <strong>{{ c.reference }}</strong>.</p>
+      <p>Dia {{ c.date }} a les {{ c.time }}. El taller la confirmarà.</p>
+    </div>
+    <p>
+      <button type="button" class="btn btn-secondary" (click)="newAppointment()">Demanar una altra cita</button>
+      <a routerLink="/" class="btn">Torna a l'inici</a>
+    </p>
+  } @else {
+    <p>Omple les dades i tria dia i hora. Els camps amb * són obligatoris.</p>
+
+    @if (serverError(); as msg) {
+      <div class="alert alert-error" role="alert">{{ msg }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <fieldset>
+        <legend>Servei i vehicle</legend>
+
+        <div class="field">
+          <label for="service_id">Servei *</label>
+          <select id="service_id" formControlName="service_id" [attr.aria-invalid]="!!errorFor('service_id')">
+            <option value="0" disabled>Tria un servei</option>
+            @for (s of services(); track s.id) {
+              <option [value]="s.id">{{ s.name }}</option>
+            }
+          </select>
+          @if (errorFor('service_id'); as e) { <span class="error">{{ e }}</span> }
+        </div>
+
+        <div class="field">
+          <span id="vt-label" class="label">Tipus de vehicle *</span>
+          <div role="radiogroup" aria-labelledby="vt-label" class="radios">
+            <label><input type="radio" formControlName="vehicle_type" value="cotxe"> Cotxe</label>
+            <label><input type="radio" formControlName="vehicle_type" value="moto"> Moto</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="plate">Matrícula *</label>
+          <input id="plate" formControlName="plate" autocomplete="off" [attr.aria-invalid]="!!errorFor('plate')">
+          @if (errorFor('plate'); as e) { <span class="error">{{ e }}</span> }
+        </div>
+
+        <div class="field">
+          <label for="vehicle_model">Marca i model</label>
+          <input id="vehicle_model" formControlName="vehicle_model" autocomplete="off">
+          <span class="hint">Opcional. Per exemple: Seat Ibiza o Yamaha MT-07.</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Dia i hora</legend>
+
+        <div class="field">
+          <label for="date">Data *</label>
+          <input id="date" type="date" formControlName="date" [min]="minDate" [max]="maxDate"
+                 [attr.aria-invalid]="!!errorFor('date')">
+          <span class="hint">El taller obre de dilluns a divendres.</span>
+          @if (errorFor('date'); as e) { <span class="error">{{ e }}</span> }
+        </div>
+
+        @if (loadingSlots()) {
+          <p role="status">Consultant les hores disponibles…</p>
+        } @else if (slots() !== null) {
+          @if (availableSlots().length === 0) {
+            <p role="status">No hi ha hores disponibles aquest dia. Prova amb un altre dia.</p>
+          } @else {
+            <div class="field">
+              <span id="time-label" class="label">Hora *</span>
+              <div role="radiogroup" aria-labelledby="time-label" class="slots">
+                @for (s of availableSlots(); track s.time) {
+                  <label class="slot" [class.selected]="form.controls.time.value === s.time">
+                    <input type="radio" name="slot" class="visually-hidden"
+                           [checked]="form.controls.time.value === s.time"
+                           (change)="selectTime(s.time)">
+                    {{ s.time }}
+                  </label>
+                }
+              </div>
+              @if (errorFor('time'); as e) { <span class="error">{{ e }}</span> }
+            </div>
+          }
+        } @else {
+          <p class="hint">Tria un servei i una data per veure les hores disponibles.</p>
+        }
+      </fieldset>
+
+      <fieldset>
+        <legend>Les teves dades</legend>
+
+        <div class="field">
+          <label for="name">Nom i cognoms *</label>
+          <input id="name" formControlName="name" autocomplete="name" [attr.aria-invalid]="!!errorFor('name')">
+          @if (errorFor('name'); as e) { <span class="error">{{ e }}</span> }
+        </div>
+
+        <div class="field">
+          <label for="email">Correu electrònic *</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email" [attr.aria-invalid]="!!errorFor('email')">
+          @if (errorFor('email'); as e) { <span class="error">{{ e }}</span> }
+        </div>
+
+        <div class="field">
+          <label for="phone">Telèfon *</label>
+          <input id="phone" type="tel" formControlName="phone" autocomplete="tel" [attr.aria-invalid]="!!errorFor('phone')">
+          @if (errorFor('phone'); as e) { <span class="error">{{ e }}</span> }
+        </div>
+
+        <div class="field">
+          <label for="notes">Observacions</label>
+          <textarea id="notes" rows="3" formControlName="notes"></textarea>
+          <span class="hint">Opcional. Explica'ns breument què li passa al vehicle.</span>
+        </div>
+
+        <div class="field checkbox">
+          <label>
+            <input type="checkbox" formControlName="privacy_accepted">
+            He llegit i accepto que el taller tracti les meves dades només per gestionar aquesta cita. *
+          </label>
+          @if (errorFor('privacy_accepted'); as e) { <span class="error">{{ e }}</span> }
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn" [disabled]="submitting()">
+        {{ submitting() ? 'Enviant…' : 'Demanar cita' }}
+      </button>
+    </form>
+  }
+</div>

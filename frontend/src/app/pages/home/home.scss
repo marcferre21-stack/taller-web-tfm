@@ -1,0 +1,11 @@
+.hero {
+  background: var(--c-primary);
+  color: #fff;
+  padding-block: 3rem;
+  margin-top: -2rem;     // enganxa amb la capçalera
+  margin-bottom: 2rem;
+  h1 { color: #fff; }
+  .lead { font-size: 1.2rem; max-width: 40rem; }
+  .btn { margin: .25rem .5rem .25rem 0; }
+  .btn-secondary { color: #fff; border-color: #fff; }
+}

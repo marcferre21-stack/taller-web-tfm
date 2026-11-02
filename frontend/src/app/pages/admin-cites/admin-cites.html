@@ -1,0 +1,62 @@
+<div class="container">
+  <div class="head">
+    <h1>Cites</h1>
+    <p class="who">
+      {{ user()?.name }}
+      <button type="button" class="btn btn-secondary" (click)="logout()">Tanca la sessió</button>
+    </p>
+  </div>
+
+  <form class="filters" (ngSubmit)="load()">
+    <div class="field">
+      <label for="f-date">Data</label>
+      <input id="f-date" type="date" name="date" [(ngModel)]="date">
+    </div>
+    <div class="field">
+      <label for="f-status">Estat</label>
+      <select id="f-status" name="status" [(ngModel)]="status">
+        <option value="">Tots</option>
+        @for (o of statusOptions; track o[0]) {
+          <option [value]="o[0]">{{ o[1] }}</option>
+        }
+      </select>
+    </div>
+    <button type="submit" class="btn">Filtra</button>
+    <button type="button" class="btn btn-secondary" (click)="clearFilters()">Neteja</button>
+  </form>
+
+  <div role="status">
+    @if (message(); as m) { <p class="alert alert-ok">{{ m }}</p> }
+  </div>
+  @if (error(); as e) { <p class="alert alert-error" role="alert">{{ e }}</p> }
+
+  @if (appointments() === null) {
+    <p role="status">Carregant cites…</p>
+  } @else if (appointments()!.length === 0) {
+    <p role="status">No hi ha cap cita amb aquests filtres.</p>
+  } @else {
+    <ul class="list">
+      @for (a of appointments(); track a.id) {
+        <li class="card item" [attr.data-status]="a.status">
+          <div class="main">
+            <h2>{{ formatDate(a.date) }} · {{ a.time }}
+              <span class="badge" [attr.data-status]="a.status">{{ statusLabels[a.status] }}</span>
+            </h2>
+            <p><strong>{{ a.service.name }}</strong> · {{ a.vehicle_type === 'moto' ? 'Moto' : 'Cotxe' }}
+              {{ a.plate }}@if (a.vehicle_model) { · {{ a.vehicle_model }} }</p>
+            <p>{{ a.name }} · <a [href]="'mailto:' + a.email">{{ a.email }}</a> · <a [href]="'tel:' + a.phone">{{ a.phone }}</a></p>
+            @if (a.notes) { <p class="notes">{{ a.notes }}</p> }
+            <p class="ref">Codi {{ a.reference }}</p>
+          </div>
+          <div class="actions" role="group" [attr.aria-label]="'Canvia l\'estat de la cita ' + a.reference">
+            @for (o of statusOptions; track o[0]) {
+              @if (o[0] !== a.status) {
+                <button type="button" class="btn btn-secondary" (click)="change(a, o[0])">{{ o[1] }}</button>
+              }
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,26 @@
+<a class="skip-link" href="#contingut">Salta al contingut</a>
+
+<header class="site-header">
+  <div class="container bar">
+    <a routerLink="/" class="brand">{{ site.name }}</a>
+    <nav aria-label="Navegació principal">
+      <ul>
+        <li><a routerLink="/serveis" routerLinkActive="active">Serveis</a></li>
+        <li><a routerLink="/contacte" routerLinkActive="active">Contacte</a></li>
+        <li><a routerLink="/cita-previa" class="btn cta">Cita prèvia</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contingut" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>{{ site.name }} · {{ site.address }} · Tel. {{ site.phone }}</p>
+    <p class="small"><a routerLink="/acces">Accés intern</a></p>
+    <p class="small">© {{ year }} · Projecte de Treball Final de Màster (UOC). Les dades de contacte són fictícies.</p>
+  </div>
+</footer>

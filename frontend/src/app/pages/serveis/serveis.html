@@ -1,0 +1,21 @@
+<div class="container">
+  <h1>Serveis</h1>
+  <p>Treballem amb cotxes i motos. Tria el servei que necessites i demana cita.</p>
+
+  @if (services$ | async; as services) {
+    <div class="grid grid-2">
+      @for (s of services; track s.id) {
+        <article class="card">
+          <h2>{{ s.name }}</h2>
+          <p>{{ s.description }}</p>
+          <p class="meta">Durada orientativa: {{ s.duration_minutes }} min</p>
+          <a [routerLink]="['/cita-previa']" [queryParams]="{ servei: s.id }" class="btn">
+            Cita per a {{ s.name }}
+          </a>
+        </article>
+      }
+    </div>
+  } @else {
+    <p>Carregant serveis…</p>
+  }
+</div>
