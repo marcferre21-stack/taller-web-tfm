@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Services\Notifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -59,13 +60,20 @@ class AdminAppointmentController extends Controller
     }
 
     /** PATCH /api/admin/appointments/{appointment}: canvia l'estat i deixa constància de qui ho fa. */
-    public function update(Request $request, Appointment $appointment): JsonResponse
+    public function update(Request $request, Appointment $appointment, Notifier $notifier): JsonResponse
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(self::STATUSES)],
         ], ['status.in' => "L'estat no és vàlid.", 'status.required' => "Cal indicar l'estat."]);
 
+        $previous = $appointment->status;
         $appointment->update(['status' => $data['status'], 'managed_by' => $request->user()->id]);
+
+        // Només avisem el client quan el taller confirma o cancel·la la cita (no a cada canvi).
+        if ($previous !== $appointment->status
+            && in_array($appointment->status, [Appointment::STATUS_CONFIRMED, Appointment::STATUS_CANCELLED], true)) {
+            $notifier->appointmentStatusChanged($appointment);
+        }
 
         return response()->json(['data' => $this->present($appointment->load(['service', 'customer', 'vehicle', 'manager']))]);
     }

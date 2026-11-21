@@ -7,6 +7,7 @@ use App\Models\Appointment;
 use App\Models\Quote;
 use App\Models\QuoteLine;
 use App\Models\Vehicle;
+use App\Services\Notifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -122,7 +123,7 @@ class AdminQuoteController extends Controller
     }
 
     /** PATCH /api/admin/quotes/{quote}: canvia l'estat (esborrany → enviat → acceptat/rebutjat). */
-    public function updateStatus(Request $request, Quote $quote): JsonResponse
+    public function updateStatus(Request $request, Quote $quote, Notifier $notifier): JsonResponse
     {
         $data = $request->validate(
             ['status' => ['required', Rule::in(Quote::STATUSES)]],
@@ -140,6 +141,10 @@ class AdminQuoteController extends Controller
         }
 
         $quote->update(['status' => $data['status']]);
+
+        if ($quote->status === Quote::STATUS_SENT) {
+            $notifier->quoteSent($quote);
+        }
 
         return response()->json(['data' => $this->present($quote->load(self::RELATIONS))]);
     }

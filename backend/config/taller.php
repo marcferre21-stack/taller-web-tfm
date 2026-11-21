@@ -22,4 +22,12 @@ return [
     // Antelació mínima i màxima per reservar, en dies.
     'min_days_ahead' => 1,
     'max_days_ahead' => 60,
+
+    // Dades del negoci que apareixen als correus (valors fictícies fins que hi hagi les reals).
+    'business' => [
+        'name' => env('TALLER_NAME', 'Taller Mecànic'),
+        'phone' => env('TALLER_PHONE', '000 000 000'),
+        'email' => env('TALLER_EMAIL', 'info@taller.example'),
+        'address' => env('TALLER_ADDRESS', 'Carrer del Taller, 1, 00000 Població'),
+    ],
 ];

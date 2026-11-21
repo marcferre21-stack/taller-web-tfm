@@ -8,6 +8,7 @@ use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\Vehicle;
 use App\Services\AvailabilityService;
+use App\Services\Notifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 class AppointmentController extends Controller
 {
     /** POST /api/appointments: crea una cita prèvia. */
-    public function store(StoreAppointmentRequest $request, AvailabilityService $availability): JsonResponse
+    public function store(StoreAppointmentRequest $request, AvailabilityService $availability, Notifier $notifier): JsonResponse
     {
         $data = $request->validated();
         $date = CarbonImmutable::createFromFormat('Y-m-d', $data['date']);
@@ -62,6 +63,8 @@ class AppointmentController extends Controller
                 'privacy_accepted_at' => now(),
             ]);
         });
+
+        $notifier->appointmentReceived($appointment);
 
         return response()->json([
             'data' => [
