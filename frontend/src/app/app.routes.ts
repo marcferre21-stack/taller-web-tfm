@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/contacte/contacte').then((m) => m.Contacte),
   },
   {
+    path: 'privacitat',
+    title: 'Política de privacitat · Taller mecànic',
+    loadComponent: () => import('./pages/privacitat/privacitat').then((m) => m.Privacitat),
+  },
+  {
     path: 'acces',
     title: 'Accés intern · Taller mecànic',
     loadComponent: () => import('./pages/acces/acces').then((m) => m.Acces),

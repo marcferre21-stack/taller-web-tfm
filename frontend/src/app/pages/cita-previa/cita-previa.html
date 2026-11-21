@@ -121,7 +121,7 @@
         <div class="field checkbox">
           <label>
             <input type="checkbox" formControlName="privacy_accepted">
-            He llegit i accepto que el taller tracti les meves dades només per gestionar aquesta cita. *
+            He llegit la <a routerLink="/privacitat" target="_blank">política de privacitat</a> i accepto que el taller tracti les meves dades només per gestionar aquesta cita. *
           </label>
           @if (errorFor('privacy_accepted'); as e) { <span class="error">{{ e }}</span> }
         </div>
