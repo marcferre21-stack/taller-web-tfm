@@ -13,3 +13,4 @@
 .badge[data-status='pending'] { background: #fde8c8; color: #7a3300; }
 .badge[data-status='cancelled'] { background: #f9d6da; color: #7f1d1d; }
 .badge[data-status='done'] { background: #dbe4f0; color: #0b2a4a; }
+.subnav { display: flex; gap: 1rem; margin: 1rem 0; a { padding: .4rem .2rem; font-weight: 600; &.active { text-decoration: underline; text-underline-offset: 4px; } } }

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { Observable, catchError, map, of } from 'rxjs';
-import { AdminAppointment, AppointmentCreated, AppointmentRequest, AppointmentStatus, Availability, Service } from './models';
+import { AdminAppointment, AppointmentCreated, AppointmentRequest, AppointmentStatus, Availability, Customer, CustomerDetail, Quote, QuoteInput, QuoteStatus, Service } from './models';
 import { SERVICES_FALLBACK } from './services-fallback';
 
 /**
@@ -59,5 +59,48 @@ export class ApiService {
     return this.http
       .patch<{ data: AdminAppointment }>(`${this.base}/admin/appointments/${id}`, { status })
       .pipe(map((r) => r.data));
+  }
+
+  /** Clients del taller (només personal): cerca per nom, correu, telèfon o matrícula. */
+  getCustomers(q: string): Observable<Customer[]> {
+    const params: Record<string, string> = {};
+    if (q.trim()) params['q'] = q.trim();
+    return this.http.get<{ data: Customer[] }>(`${this.base}/admin/customers`, { params }).pipe(map((r) => r.data));
+  }
+
+  getCustomer(id: number): Observable<CustomerDetail> {
+    return this.http.get<{ data: CustomerDetail }>(`${this.base}/admin/customers/${id}`).pipe(map((r) => r.data));
+  }
+
+  /** Dret de supressió (RGPD): només l'administrador; esborra també vehicles i cites. */
+  deleteCustomer(id: number): Observable<void> {
+    return this.http.delete(`${this.base}/admin/customers/${id}`).pipe(map(() => undefined));
+  }
+
+  /** Pressupostos (personal del taller). */
+  getQuotes(status = ''): Observable<Quote[]> {
+    const params: Record<string, string> = {};
+    if (status) params['status'] = status;
+    return this.http.get<{ data: Quote[] }>(`${this.base}/admin/quotes`, { params }).pipe(map((r) => r.data));
+  }
+
+  getQuote(id: number): Observable<Quote> {
+    return this.http.get<{ data: Quote }>(`${this.base}/admin/quotes/${id}`).pipe(map((r) => r.data));
+  }
+
+  createQuote(body: QuoteInput): Observable<Quote> {
+    return this.http.post<{ data: Quote }>(`${this.base}/admin/quotes`, body).pipe(map((r) => r.data));
+  }
+
+  updateQuote(id: number, body: QuoteInput): Observable<Quote> {
+    return this.http.put<{ data: Quote }>(`${this.base}/admin/quotes/${id}`, body).pipe(map((r) => r.data));
+  }
+
+  setQuoteStatus(id: number, status: QuoteStatus): Observable<Quote> {
+    return this.http.patch<{ data: Quote }>(`${this.base}/admin/quotes/${id}`, { status }).pipe(map((r) => r.data));
+  }
+
+  deleteQuote(id: number): Observable<void> {
+    return this.http.delete(`${this.base}/admin/quotes/${id}`).pipe(map(() => undefined));
   }
 }

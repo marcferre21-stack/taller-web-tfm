@@ -13,8 +13,8 @@ class Appointment extends Model
     public const STATUS_DONE = 'done';
 
     protected $fillable = [
-        'reference', 'service_id', 'vehicle_type', 'plate', 'vehicle_model',
-        'date', 'time', 'name', 'email', 'phone', 'notes', 'status', 'privacy_accepted_at',
+        'reference', 'service_id', 'customer_id', 'vehicle_id', 'date', 'time',
+        'notes', 'status', 'managed_by', 'privacy_accepted_at',
     ];
 
     protected function casts(): array
@@ -28,5 +28,21 @@ class Appointment extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
+    }
+
+    /** Usuari (personal del taller) que ha gestionat la cita per últim cop. */
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'managed_by');
     }
 }

@@ -22,6 +22,8 @@ export class AuthService {
   readonly token = computed(() => this.state()?.token ?? null);
   readonly user = computed(() => this.state()?.user ?? null);
   readonly isAdmin = computed(() => this.state()?.user.role === 'admin');
+  /** Personal del taller: administrador o mecànic. */
+  readonly isStaff = computed(() => ['admin', 'mecanic'].includes(this.state()?.user.role ?? ''));
 
   private read() {
     if (!this.browser) return null;

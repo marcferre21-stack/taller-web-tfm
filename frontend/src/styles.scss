@@ -100,3 +100,11 @@ a { color: var(--c-primary); }
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }
 }
+
+// Impressió (pressupostos en PDF): només el document, sense capçalera ni peu del web.
+@media print {
+  .skip-link, .site-header, .site-footer, .no-print { display: none !important; }
+  body { background: #fff; font-size: 11pt; }
+  main { padding: 0 !important; min-height: 0 !important; }
+  .container { width: 100%; }
+}

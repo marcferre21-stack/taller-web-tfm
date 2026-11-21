@@ -1,0 +1,16 @@
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.who { display: flex; align-items: center; gap: .75rem; margin: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; .field { margin: 0; } }
+.list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; }
+.item h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.item p { margin: .2rem 0; }
+.meta { color: var(--c-muted); font-size: .95rem; }
+.side { display: flex; align-items: center; gap: 1rem; }
+.total { font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--c-primary); }
+.badge { display: inline-block; margin-left: .5rem; padding: .1rem .6rem; border-radius: 999px; font-size: .85rem; font-weight: 600; background: #e5e7eb; color: #1d232b; vertical-align: middle; }
+.badge[data-status='sent'] { background: #fde8c8; color: #7a3300; }
+.badge[data-status='accepted'] { background: #d1f0dc; color: #14532d; }
+.badge[data-status='rejected'] { background: #f9d6da; color: #7f1d1d; }
+.badge[data-status='draft'] { background: #dbe4f0; color: #0b2a4a; }

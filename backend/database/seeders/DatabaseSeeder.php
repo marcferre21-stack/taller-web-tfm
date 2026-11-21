@@ -35,5 +35,12 @@ class DatabaseSeeder extends Seeder
         $admin->password = Hash::make('canvia-aquesta-contrasenya');
         $admin->role = 'admin';
         $admin->save();
+
+        // Mecànic de proves (només per a desenvolupament).
+        $mechanic = User::firstOrNew(['email' => 'mecanic@taller.example']);
+        $mechanic->name = 'Mecànic';
+        $mechanic->password = Hash::make('canvia-aquesta-contrasenya');
+        $mechanic->role = 'mecanic';
+        $mechanic->save();
     }
 }

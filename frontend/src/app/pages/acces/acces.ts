@@ -25,7 +25,7 @@ export class Acces {
   });
 
   constructor() {
-    if (this.auth.isAdmin()) this.router.navigate(['/admin']);
+    if (this.auth.isStaff()) this.router.navigate(['/admin']);
   }
 
   protected fieldError(field: 'email' | 'password'): string | null {
@@ -45,7 +45,7 @@ export class Acces {
     this.auth.login(email.trim(), password).subscribe({
       next: (d) => {
         this.submitting.set(false);
-        if (d.user.role === 'admin') {
+        if (d.user.role === 'admin' || d.user.role === 'mecanic') {
           this.router.navigate(['/admin']);
         } else {
           this.auth.clear();

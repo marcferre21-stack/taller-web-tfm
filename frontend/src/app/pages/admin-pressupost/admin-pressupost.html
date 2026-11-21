@@ -1,0 +1,95 @@
+<div class="container">
+  <app-admin-nav current="pressupostos" />
+
+  <div role="status" class="no-print">
+    @if (message(); as m) { <p class="alert alert-ok">{{ m }}</p> }
+  </div>
+  @if (error(); as e) { <p class="alert alert-error no-print" role="alert">{{ e }}</p> }
+
+  @if (quote(); as q) {
+    <div class="toolbar no-print">
+      <span class="badge" [attr.data-status]="q.status">{{ statusLabels[q.status] }}</span>
+      <div class="buttons">
+        @for (t of transitions[q.status]; track t[0]) {
+          <button type="button" class="btn btn-secondary" (click)="setStatus(t[0])">{{ t[1] }}</button>
+        }
+        @if (q.status === 'draft') {
+          <a class="btn btn-secondary" [routerLink]="['/admin/pressupostos', q.id, 'edita']">Edita</a>
+        }
+        <button type="button" class="btn" (click)="print()">Imprimeix o desa en PDF</button>
+      </div>
+    </div>
+
+    <article class="card doc" aria-labelledby="doc-title">
+      <header class="doc-head">
+        <div>
+          <p class="biz"><strong>{{ site.name }}</strong><br>{{ site.address }}<br>Tel. {{ site.phone }} · {{ site.email }}</p>
+        </div>
+        <div class="ref">
+          <h1 id="doc-title">Pressupost {{ q.reference }}</h1>
+          <p>Data d'emissió: {{ dateCa(q.issued_on) }}<br>Vàlid fins al: <strong>{{ dateCa(q.valid_until) }}</strong></p>
+        </div>
+      </header>
+
+      <section class="parties" aria-label="Client i vehicle">
+        <div>
+          <h2>Client</h2>
+          <p>{{ q.customer.name }}<br>{{ q.customer.email }}<br>{{ q.customer.phone }}</p>
+        </div>
+        <div>
+          <h2>Vehicle</h2>
+          <p>{{ q.vehicle.type === 'moto' ? 'Moto' : 'Cotxe' }} · {{ q.vehicle.plate }}@if (q.vehicle.model) {<br>{{ q.vehicle.model }}}</p>
+        </div>
+      </section>
+
+      <table class="lines">
+        <caption class="visually-hidden">Detall del pressupost</caption>
+        <thead>
+          <tr>
+            <th scope="col">Concepte</th>
+            <th scope="col">Tipus</th>
+            <th scope="col" class="num">Quant.</th>
+            <th scope="col" class="num">Preu unit.</th>
+            <th scope="col" class="num">Import</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of q.lines; track l.id) {
+            <tr>
+              <td>{{ l.description }}</td>
+              <td>{{ kindLabels[l.kind] }}</td>
+              <td class="num">{{ l.quantity }}</td>
+              <td class="num">{{ eur(l.unit_price) }}</td>
+              <td class="num">{{ eur(l.amount ?? 0) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <dl class="totals">
+        <div><dt>Base imposable</dt><dd>{{ eur(q.subtotal) }}</dd></div>
+        <div><dt>IVA ({{ q.tax_rate }} %)</dt><dd>{{ eur(q.tax) }}</dd></div>
+        <div class="grand"><dt>Total</dt><dd>{{ eur(q.total) }}</dd></div>
+      </dl>
+
+      @if (q.notes) {
+        <section aria-label="Observacions"><h2>Observacions</h2><p class="notes">{{ q.notes }}</p></section>
+      }
+      <p class="legal">Pressupost vàlid fins al {{ dateCa(q.valid_until) }}. Els preus unitaris no inclouen l'IVA.</p>
+    </article>
+
+    @if (q.status === 'draft') {
+      <div class="danger no-print">
+        @if (!confirmingDelete()) {
+          <button type="button" class="btn btn-secondary" (click)="confirmingDelete.set(true)">Esborra l'esborrany</button>
+        } @else {
+          <p class="alert alert-error" role="alert">Es perdrà aquest esborrany. No es pot desfer.</p>
+          <button type="button" class="btn btn-danger" (click)="remove()">Confirma l'esborrat</button>
+          <button type="button" class="btn btn-secondary" (click)="confirmingDelete.set(false)">Cancel·la</button>
+        }
+      </div>
+    }
+  } @else if (!error()) {
+    <p role="status">Carregant pressupost…</p>
+  }
+</div>

@@ -7,6 +7,8 @@
     </p>
   </div>
 
+  <app-admin-nav current="cites" />
+
   <form class="filters" (ngSubmit)="load()">
     <div class="field">
       <label for="f-date">Data</label>
@@ -46,7 +48,7 @@
               {{ a.plate }}@if (a.vehicle_model) { · {{ a.vehicle_model }} }</p>
             <p>{{ a.name }} · <a [href]="'mailto:' + a.email">{{ a.email }}</a> · <a [href]="'tel:' + a.phone">{{ a.phone }}</a></p>
             @if (a.notes) { <p class="notes">{{ a.notes }}</p> }
-            <p class="ref">Codi {{ a.reference }}</p>
+            <p class="ref">Codi {{ a.reference }}@if (a.managed_by) { · Gestionada per {{ a.managed_by }} }</p>
           </div>
           <div class="actions" role="group" [attr.aria-label]="'Canvia l\'estat de la cita ' + a.reference">
             @for (o of statusOptions; track o[0]) {

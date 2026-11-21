@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Appointment;
+use App\Models\Customer;
 use App\Models\Service;
 use App\Models\User;
+use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,17 +19,24 @@ class AdminApiTest extends TestCase
         return User::factory()->create(['role' => $role, 'password' => bcrypt('secret-123')]);
     }
 
+    private function token(string $role): string
+    {
+        return $this->user($role)->createToken('t')->plainTextToken;
+    }
+
     private function appointment(): Appointment
     {
         $service = Service::create([
             'slug' => 'pneumatics', 'name' => 'Pneumàtics', 'description' => 'x',
             'vehicle_types' => ['cotxe'], 'duration_minutes' => 60, 'active' => true,
         ]);
+        $customer = Customer::create(['name' => 'Anna Prova', 'email' => 'anna@example.com', 'phone' => '600123456']);
+        $vehicle = Vehicle::create(['customer_id' => $customer->id, 'type' => 'cotxe', 'plate' => '1234 ABC', 'model' => 'Seat Ibiza']);
 
         return Appointment::create([
-            'reference' => 'C-TEST0001', 'service_id' => $service->id, 'vehicle_type' => 'cotxe',
-            'plate' => '1234 ABC', 'date' => now()->addDay()->toDateString(), 'time' => '09:00',
-            'name' => 'Anna Prova', 'email' => 'anna@example.com', 'phone' => '600123456',
+            'reference' => 'C-TEST0001', 'service_id' => $service->id,
+            'customer_id' => $customer->id, 'vehicle_id' => $vehicle->id,
+            'date' => now()->addDay()->toDateString(), 'time' => '09:00',
             'status' => 'pending', 'privacy_accepted_at' => now(),
         ]);
     }
@@ -56,36 +65,47 @@ class AdminApiTest extends TestCase
         $this->getJson('/api/admin/appointments')->assertStatus(401);
     }
 
-    public function test_un_client_no_pot_accedir_al_panell(): void
+    public function test_un_usuari_sense_rol_de_personal_no_accedeix_al_panell(): void
     {
-        $token = $this->user('client')->createToken('t')->plainTextToken;
-
-        $this->withToken($token)->getJson('/api/admin/appointments')->assertStatus(403);
+        $this->withToken($this->token('convidat'))->getJson('/api/admin/appointments')->assertStatus(403);
     }
 
     public function test_administrador_llista_i_canvia_estat(): void
     {
         $a = $this->appointment();
-        $token = $this->user('admin')->createToken('t')->plainTextToken;
+        $admin = $this->user('admin');
+        $token = $admin->createToken('t')->plainTextToken;
 
         $this->withToken($token)->getJson('/api/admin/appointments')
             ->assertOk()
             ->assertJsonPath('data.0.reference', 'C-TEST0001')
-            ->assertJsonPath('data.0.service.name', 'Pneumàtics');
+            ->assertJsonPath('data.0.service.name', 'Pneumàtics')
+            ->assertJsonPath('data.0.name', 'Anna Prova')
+            ->assertJsonPath('data.0.plate', '1234 ABC');
 
         $this->withToken($token)->patchJson('/api/admin/appointments/'.$a->id, ['status' => 'confirmed'])
             ->assertOk()
-            ->assertJsonPath('data.status', 'confirmed');
+            ->assertJsonPath('data.status', 'confirmed')
+            ->assertJsonPath('data.managed_by', $admin->name);
 
         $this->assertSame('confirmed', $a->fresh()->status);
+        $this->assertSame($admin->id, $a->fresh()->managed_by);
+    }
+
+    public function test_un_mecanic_tambe_pot_gestionar_cites(): void
+    {
+        $a = $this->appointment();
+
+        $this->withToken($this->token('mecanic'))
+            ->patchJson('/api/admin/appointments/'.$a->id, ['status' => 'done'])
+            ->assertOk();
     }
 
     public function test_estat_invalid_es_rebutjat(): void
     {
         $a = $this->appointment();
-        $token = $this->user('admin')->createToken('t')->plainTextToken;
 
-        $this->withToken($token)->patchJson('/api/admin/appointments/'.$a->id, ['status' => 'inventat'])
+        $this->withToken($this->token('admin'))->patchJson('/api/admin/appointments/'.$a->id, ['status' => 'inventat'])
             ->assertStatus(422);
     }
 

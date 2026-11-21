@@ -95,11 +95,9 @@ class AppointmentApiTest extends TestCase
             ->assertJsonPath('data.status', 'pending')
             ->assertJsonStructure(['data' => ['id', 'reference', 'date', 'time', 'status']]);
 
-        $this->assertDatabaseHas('appointments', [
-            'plate' => '1234 ABC',
-            'email' => 'anna@example.com',
-            'time' => '09:00',
-        ]);
+        $this->assertDatabaseHas('customers', ['email' => 'anna@example.com', 'name' => 'Anna Prova']);
+        $this->assertDatabaseHas('vehicles', ['plate' => '1234 ABC', 'type' => 'cotxe']);
+        $this->assertDatabaseHas('appointments', ['time' => '09:00', 'status' => 'pending']);
     }
 
     public function test_no_permet_dues_cites_a_la_mateixa_franja(): void

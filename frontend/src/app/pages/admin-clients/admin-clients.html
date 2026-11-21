@@ -1,0 +1,98 @@
+<div class="container">
+  <div class="head">
+    <h1>Clients</h1>
+    <p class="who">
+      {{ user()?.name }}
+      <button type="button" class="btn btn-secondary" (click)="logout()">Tanca la sessió</button>
+    </p>
+  </div>
+
+  <app-admin-nav current="clients" />
+
+  <form class="filters" (ngSubmit)="load()" role="search">
+    <div class="field">
+      <label for="f-q">Cerca per nom, correu, telèfon o matrícula</label>
+      <input id="f-q" type="search" name="q" [(ngModel)]="q" autocomplete="off">
+    </div>
+    <button type="submit" class="btn">Cerca</button>
+    <button type="button" class="btn btn-secondary" (click)="clear()">Neteja</button>
+  </form>
+
+  <div role="status">
+    @if (message(); as m) { <p class="alert alert-ok">{{ m }}</p> }
+  </div>
+  @if (error(); as e) { <p class="alert alert-error" role="alert">{{ e }}</p> }
+
+  <div class="layout">
+    <section aria-labelledby="h-llista">
+      <h2 id="h-llista" class="visually-hidden">Llista de clients</h2>
+      @if (customers() === null) {
+        <p role="status">Carregant clients…</p>
+      } @else if (customers()!.length === 0) {
+        <p role="status">No hi ha cap client amb aquesta cerca.</p>
+      } @else {
+        <ul class="list">
+          @for (c of customers(); track c.id) {
+            <li class="card item">
+              <div>
+                <h3>{{ c.name }}</h3>
+                <p><a [href]="'mailto:' + c.email">{{ c.email }}</a> · <a [href]="'tel:' + c.phone">{{ c.phone }}</a></p>
+                <p class="meta">
+                  {{ c.vehicles.length }} {{ c.vehicles.length === 1 ? 'vehicle' : 'vehicles' }}
+                  @for (v of c.vehicles; track v.id) { <span class="plate">{{ v.plate }}</span> }
+                  · {{ c.appointments_count }} {{ c.appointments_count === 1 ? 'cita' : 'cites' }}
+                </p>
+              </div>
+              <button type="button" class="btn btn-secondary" (click)="open(c)"
+                      [attr.aria-label]="'Obre la fitxa de ' + c.name">Fitxa</button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (selected(); as d) {
+      <aside class="card detail" aria-labelledby="h-fitxa">
+        <div class="detail-head">
+          <h2 id="h-fitxa">{{ d.name }}</h2>
+          <button type="button" class="btn btn-secondary" (click)="close()">Tanca</button>
+        </div>
+        <p><a [href]="'mailto:' + d.email">{{ d.email }}</a> · <a [href]="'tel:' + d.phone">{{ d.phone }}</a></p>
+
+        <h3>Vehicles</h3>
+        <ul class="plain">
+          @for (v of d.vehicles; track v.id) {
+            <li><span class="plate">{{ v.plate }}</span> {{ v.type === 'moto' ? 'Moto' : 'Cotxe' }}@if (v.model) { · {{ v.model }} }</li>
+          }
+        </ul>
+
+        <p><a class="btn btn-secondary" routerLink="/admin/pressupostos/nou" [queryParams]="{ client: d.id }">Nou pressupost</a></p>
+
+        <h3>Historial de cites</h3>
+        <ul class="plain">
+          @for (a of d.appointments; track a.id) {
+            <li>
+              {{ formatDate(a.date) }} · {{ a.time }} · {{ a.service }} · {{ a.plate }}
+              <span class="badge" [attr.data-status]="a.status">{{ statusLabels[a.status] }}</span>
+            </li>
+          }
+        </ul>
+
+        @if (isAdmin()) {
+          <h3>Protecció de dades</h3>
+          @if (!confirmingDelete()) {
+            <button type="button" class="btn btn-danger" (click)="confirmingDelete.set(true)">Esborra el client</button>
+          } @else {
+            <p class="alert alert-error" role="alert">
+              Això esborra el client, els seus vehicles i totes les seves cites. No es pot desfer.
+            </p>
+            <button type="button" class="btn btn-danger" (click)="remove()">Confirma l'esborrat</button>
+            <button type="button" class="btn btn-secondary" (click)="confirmingDelete.set(false)">Cancel·la</button>
+          }
+        } @else {
+          <p class="meta">Només l'administrador pot esborrar clients.</p>
+        }
+      </aside>
+    }
+  </div>
+</div>

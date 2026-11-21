@@ -1,0 +1,55 @@
+<div class="container">
+  <div class="head">
+    <h1>Pressupostos</h1>
+    <p class="who">
+      {{ user()?.name }}
+      <button type="button" class="btn btn-secondary" (click)="logout()">Tanca la sessió</button>
+    </p>
+  </div>
+
+  <app-admin-nav current="pressupostos" />
+
+  <div class="toolbar">
+    <form class="filters" (ngSubmit)="load()">
+      <div class="field">
+        <label for="f-status">Estat</label>
+        <select id="f-status" name="status" [(ngModel)]="status">
+          <option value="">Tots</option>
+          @for (o of statusOptions; track o[0]) {
+            <option [value]="o[0]">{{ o[1] }}</option>
+          }
+        </select>
+      </div>
+      <button type="submit" class="btn">Filtra</button>
+      <button type="button" class="btn btn-secondary" (click)="clear()">Neteja</button>
+    </form>
+    <a class="btn" routerLink="/admin/pressupostos/nou">Nou pressupost</a>
+  </div>
+
+  @if (error(); as e) { <p class="alert alert-error" role="alert">{{ e }}</p> }
+
+  @if (quotes() === null) {
+    <p role="status">Carregant pressupostos…</p>
+  } @else if (quotes()!.length === 0) {
+    <p role="status">No hi ha cap pressupost amb aquests filtres.</p>
+  } @else {
+    <ul class="list">
+      @for (q of quotes(); track q.id) {
+        <li class="card item">
+          <div>
+            <h2>{{ q.reference }}
+              <span class="badge" [attr.data-status]="q.status">{{ statusLabels[q.status] }}</span>
+            </h2>
+            <p><strong>{{ q.customer.name }}</strong> · {{ q.vehicle.plate }}@if (q.vehicle.model) { · {{ q.vehicle.model }} }</p>
+            <p class="meta">Emès el {{ dateCa(q.issued_on) }} · vàlid fins al {{ dateCa(q.valid_until) }}</p>
+          </div>
+          <div class="side">
+            <p class="total">{{ eur(q.total) }}</p>
+            <a class="btn btn-secondary" [routerLink]="['/admin/pressupostos', q.id]"
+               [attr.aria-label]="'Obre el pressupost ' + q.reference">Obre</a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

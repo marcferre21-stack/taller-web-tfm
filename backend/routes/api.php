@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\AdminAppointmentController;
+use App\Http\Controllers\Api\AdminCustomerController;
+use App\Http\Controllers\Api\AdminQuoteController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AvailabilityController;
 use App\Http\Controllers\Api\ServiceController;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
 // API pública (sense autenticació): serveis, disponibilitat i cita prèvia.
@@ -23,9 +26,23 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Panell d'administració: només per a usuaris amb rol d'administrador.
-    Route::middleware(EnsureAdmin::class)->prefix('admin')->group(function () {
+    // Panell del taller: personal (administrador i mecànic).
+    Route::middleware(EnsureStaff::class)->prefix('admin')->group(function () {
         Route::get('/appointments', [AdminAppointmentController::class, 'index']);
         Route::patch('/appointments/{appointment}', [AdminAppointmentController::class, 'update']);
+        Route::get('/customers', [AdminCustomerController::class, 'index']);
+        Route::get('/customers/{customer}', [AdminCustomerController::class, 'show']);
+
+        // Pressupostos.
+        Route::get('/quotes', [AdminQuoteController::class, 'index']);
+        Route::post('/quotes', [AdminQuoteController::class, 'store']);
+        Route::get('/quotes/{quote}', [AdminQuoteController::class, 'show']);
+        Route::put('/quotes/{quote}', [AdminQuoteController::class, 'update']);
+        Route::patch('/quotes/{quote}', [AdminQuoteController::class, 'updateStatus']);
+        Route::delete('/quotes/{quote}', [AdminQuoteController::class, 'destroy']);
+
+        // Només l'administrador pot esborrar un client (dret de supressió).
+        Route::delete('/customers/{customer}', [AdminCustomerController::class, 'destroy'])
+            ->middleware(EnsureAdmin::class);
     });
 });

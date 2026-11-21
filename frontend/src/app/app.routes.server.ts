@@ -12,5 +12,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'cita-previa', renderMode: RenderMode.Client },
   { path: 'acces', renderMode: RenderMode.Client },
   { path: 'admin', renderMode: RenderMode.Client },
+  { path: 'admin/**', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Server },
 ];

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Models\Appointment;
+use App\Models\Customer;
+use App\Models\Vehicle;
 use App\Services\AvailabilityService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -36,17 +38,25 @@ class AppointmentController extends Controller
                 ]);
             }
 
+            // El client s'identifica pel correu i el vehicle per la matrícula: si ja existeixen es reutilitzen.
+            $customer = Customer::updateOrCreate(
+                ['email' => Str::lower(trim($data['email']))],
+                ['name' => trim($data['name']), 'phone' => trim($data['phone'])],
+            );
+
+            $vehicleData = ['customer_id' => $customer->id, 'type' => $data['vehicle_type']];
+            if (! empty($data['vehicle_model'])) {
+                $vehicleData['model'] = $data['vehicle_model'];
+            }
+            $vehicle = Vehicle::updateOrCreate(['plate' => Str::upper(trim($data['plate']))], $vehicleData);
+
             return Appointment::create([
                 'reference' => $this->newReference(),
                 'service_id' => $data['service_id'],
-                'vehicle_type' => $data['vehicle_type'],
-                'plate' => Str::upper(trim($data['plate'])),
-                'vehicle_model' => $data['vehicle_model'] ?? null,
+                'customer_id' => $customer->id,
+                'vehicle_id' => $vehicle->id,
                 'date' => $date->toDateString(),
                 'time' => $data['time'],
-                'name' => trim($data['name']),
-                'email' => Str::lower(trim($data['email'])),
-                'phone' => trim($data['phone']),
                 'notes' => $data['notes'] ?? null,
                 'status' => Appointment::STATUS_PENDING,
                 'privacy_accepted_at' => now(),

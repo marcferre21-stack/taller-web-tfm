@@ -34,6 +34,36 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/admin-cites/admin-cites').then((m) => m.AdminCites),
   },
   {
+    path: 'admin/clients',
+    title: 'Clients · Administració',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-clients/admin-clients').then((m) => m.AdminClients),
+  },
+  {
+    path: 'admin/pressupostos',
+    title: 'Pressupostos · Administració',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-pressupostos/admin-pressupostos').then((m) => m.AdminPressupostos),
+  },
+  {
+    path: 'admin/pressupostos/nou',
+    title: 'Nou pressupost · Administració',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-pressupost-form/admin-pressupost-form').then((m) => m.AdminPressupostForm),
+  },
+  {
+    path: 'admin/pressupostos/:id/edita',
+    title: 'Edita el pressupost · Administració',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-pressupost-form/admin-pressupost-form').then((m) => m.AdminPressupostForm),
+  },
+  {
+    path: 'admin/pressupostos/:id',
+    title: 'Pressupost · Administració',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-pressupost/admin-pressupost').then((m) => m.AdminPressupost),
+  },
+  {
     path: '**',
     title: 'Pàgina no trobada · Taller mecànic',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),

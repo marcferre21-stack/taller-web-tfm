@@ -1,0 +1,9 @@
+fieldset.lines { border: 1px solid var(--c-border); border-radius: var(--radius); padding: 1rem; margin: 0 0 1rem; legend { font-weight: 700; padding: 0 .5rem; } }
+.line { display: grid; grid-template-columns: 1fr; gap: 0 .75rem; align-items: end; padding-bottom: .75rem; margin-bottom: .75rem; border-bottom: 1px solid #e5e7eb; }
+@media (min-width: 60rem) {
+  .line { grid-template-columns: 9rem 1fr 7rem 11rem 7rem auto; }
+}
+.amount { margin: 0 0 1rem; font-weight: 600; text-align: right; }
+.remove { margin-bottom: 1rem; }
+.totals { margin: 1rem 0; max-width: 22rem; margin-left: auto; div { display: flex; justify-content: space-between; padding: .2rem 0; } dt, dd { margin: 0; } .grand { border-top: 2px solid var(--c-primary); font-weight: 700; font-size: 1.15rem; } }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }

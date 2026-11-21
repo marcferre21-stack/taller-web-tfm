@@ -1,0 +1,96 @@
+<div class="container">
+  <h1>{{ quoteId ? 'Edita el pressupost' : 'Nou pressupost' }}</h1>
+
+  <app-admin-nav current="pressupostos" />
+
+  @if (errors().length) {
+    <div class="alert alert-error" role="alert">
+      <p><strong>Cal corregir:</strong></p>
+      <ul>
+        @for (e of errors(); track $index) { <li>{{ e }}</li> }
+      </ul>
+    </div>
+  }
+
+  @if (customers() === null) {
+    <p role="status">Carregant…</p>
+  } @else {
+    <form (ngSubmit)="save()" class="card" novalidate>
+      <div class="grid grid-2">
+        <div class="field">
+          <label for="q-client">Client</label>
+          <select id="q-client" name="customer" [(ngModel)]="customerId" (ngModelChange)="onCustomerChange()" required>
+            <option [ngValue]="null">— Tria un client —</option>
+            @for (c of customers(); track c.id) {
+              <option [ngValue]="c.id">{{ c.name }} ({{ c.email }})</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-vehicle">Vehicle</label>
+          <select id="q-vehicle" name="vehicle" [(ngModel)]="vehicleId" required [disabled]="!customerId">
+            <option [ngValue]="null">— Tria un vehicle —</option>
+            @for (v of vehicles(); track v.id) {
+              <option [ngValue]="v.id">{{ v.plate }} · {{ v.type === 'moto' ? 'Moto' : 'Cotxe' }}@if (v.model) { · {{ v.model }} }</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-valid">Vàlid fins al</label>
+          <input id="q-valid" type="date" name="valid_until" [(ngModel)]="validUntil" aria-describedby="q-valid-hint">
+          <span id="q-valid-hint" class="hint">Mínim 12 dies hàbils. Si es deixa buit, se'n compten 15.</span>
+        </div>
+        <div class="field">
+          <label for="q-tax">IVA (%)</label>
+          <input id="q-tax" type="number" name="tax_rate" min="0" max="100" step="0.01" [(ngModel)]="taxRate">
+        </div>
+      </div>
+
+      <fieldset class="lines">
+        <legend>Línies del pressupost</legend>
+        @for (l of lines; track $index) {
+          <div class="line">
+            <div class="field kind">
+              <label [for]="'l-kind-' + $index">Tipus</label>
+              <select [id]="'l-kind-' + $index" [name]="'kind' + $index" [(ngModel)]="l.kind">
+                @for (k of kinds; track k[0]) { <option [value]="k[0]">{{ k[1] }}</option> }
+              </select>
+            </div>
+            <div class="field desc">
+              <label [for]="'l-desc-' + $index">Descripció</label>
+              <input [id]="'l-desc-' + $index" type="text" [name]="'desc' + $index" [(ngModel)]="l.description" maxlength="255">
+            </div>
+            <div class="field num">
+              <label [for]="'l-qty-' + $index">Quantitat</label>
+              <input [id]="'l-qty-' + $index" type="number" [name]="'qty' + $index" min="0" step="0.01" [(ngModel)]="l.quantity">
+            </div>
+            <div class="field num">
+              <label [for]="'l-price-' + $index">Preu unitari (€, sense IVA)</label>
+              <input [id]="'l-price-' + $index" type="number" [name]="'price' + $index" min="0" step="0.01" [(ngModel)]="l.unit_price">
+            </div>
+            <p class="amount"><span class="visually-hidden">Import de la línia {{ $index + 1 }}: </span>{{ eur(amount(l)) }}</p>
+            <button type="button" class="btn btn-secondary remove" (click)="removeLine($index)" [disabled]="lines.length === 1"
+                    [attr.aria-label]="'Elimina la línia ' + ($index + 1)">Elimina</button>
+          </div>
+        }
+        <button type="button" class="btn btn-secondary" (click)="addLine()">Afegeix una línia</button>
+      </fieldset>
+
+      <div class="field">
+        <label for="q-notes">Observacions (opcional)</label>
+        <textarea id="q-notes" name="notes" rows="3" maxlength="2000" [(ngModel)]="notes"></textarea>
+      </div>
+
+      <dl class="totals" aria-live="polite">
+        <div><dt>Base imposable</dt><dd>{{ eur(subtotal()) }}</dd></div>
+        <div><dt>IVA ({{ taxRate }} %)</dt><dd>{{ eur(tax()) }}</dd></div>
+        <div class="grand"><dt>Total</dt><dd>{{ eur(total()) }}</dd></div>
+      </dl>
+
+      <div class="actions">
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Desant…' : 'Desa com a esborrany' }}</button>
+        <a class="btn btn-secondary" routerLink="/admin/pressupostos">Cancel·la</a>
+      </div>
+    </form>
+  }
+</div>

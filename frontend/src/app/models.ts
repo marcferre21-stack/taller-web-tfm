@@ -53,7 +53,7 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
-  role: 'admin' | 'client';
+  role: 'admin' | 'mecanic';
 }
 
 export interface AdminAppointment {
@@ -70,4 +70,77 @@ export interface AdminAppointment {
   email: string;
   phone: string;
   notes: string | null;
+  customer_id: number;
+  vehicle_id: number;
+  /** Usuari del personal que va gestionar la cita per última vegada. */
+  managed_by: string | null;
+}
+
+export interface CustomerVehicle {
+  id: number;
+  type: VehicleType;
+  plate: string;
+  model: string | null;
+}
+
+export interface Customer {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  appointments_count: number;
+  vehicles: CustomerVehicle[];
+}
+
+export interface CustomerAppointment {
+  id: number;
+  reference: string;
+  date: string;
+  time: string;
+  status: AppointmentStatus;
+  service: string | null;
+  plate: string | null;
+}
+
+export interface CustomerDetail extends Customer {
+  appointments: CustomerAppointment[];
+}
+
+export type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'rejected';
+export type QuoteLineKind = 'labour' | 'part' | 'other';
+
+export interface QuoteLine {
+  id?: number;
+  kind: QuoteLineKind;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  amount?: number;
+}
+
+export interface Quote {
+  id: number;
+  reference: string;
+  status: QuoteStatus;
+  issued_on: string;
+  valid_until: string;
+  tax_rate: number;
+  notes: string | null;
+  appointment_id: number | null;
+  customer: { id: number; name: string; email: string; phone: string };
+  vehicle: { id: number; type: VehicleType; plate: string; model: string | null };
+  created_by: string | null;
+  lines: QuoteLine[];
+  subtotal: number;
+  tax: number;
+  total: number;
+}
+
+export interface QuoteInput {
+  customer_id: number;
+  vehicle_id: number;
+  valid_until: string | null;
+  tax_rate: number;
+  notes: string | null;
+  lines: QuoteLine[];
 }

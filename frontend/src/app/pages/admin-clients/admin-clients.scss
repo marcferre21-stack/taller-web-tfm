@@ -1,0 +1,20 @@
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.who { display: flex; align-items: center; gap: .75rem; margin: 0; }
+.subnav { display: flex; gap: 1rem; margin: 1rem 0; a { padding: .4rem .2rem; font-weight: 600; &.active { text-decoration: underline; text-underline-offset: 4px; } } }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; .field { margin: 0; min-width: min(100%, 22rem); } }
+.layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 60rem) { .layout:has(.detail) { grid-template-columns: 1fr 1fr; } }
+.list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; h3 { margin: 0 0 .25rem; font-size: 1.1rem; } p { margin: .2rem 0; } }
+.meta { color: var(--c-muted); font-size: .95rem; }
+.plate { display: inline-block; margin: 0 .25rem; padding: .05rem .5rem; border: 1px solid var(--c-muted); border-radius: 6px; font-family: monospace; font-weight: 600; color: #1d232b; }
+.detail { padding: 1rem 1.25rem; h2 { margin: 0; } h3 { margin: 1.25rem 0 .5rem; font-size: 1.05rem; } }
+.detail-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.plain { list-style: none; padding: 0; margin: 0; li { padding: .35rem 0; border-bottom: 1px solid #e5e7eb; } }
+.btn-danger { background: #9b1c1c; color: #fff; border-color: #9b1c1c; margin-right: .5rem; }
+.badge { display: inline-block; margin-left: .5rem; padding: .1rem .6rem; border-radius: 999px; font-size: .85rem; font-weight: 600; background: #e5e7eb; color: #1d232b; }
+.badge[data-status='confirmed'] { background: #d1f0dc; color: #14532d; }
+.badge[data-status='pending'] { background: #fde8c8; color: #7a3300; }
+.badge[data-status='cancelled'] { background: #f9d6da; color: #7f1d1d; }
+.badge[data-status='done'] { background: #dbe4f0; color: #0b2a4a; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

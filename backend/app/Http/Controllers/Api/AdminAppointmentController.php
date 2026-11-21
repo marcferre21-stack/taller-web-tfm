@@ -10,6 +10,11 @@ use Illuminate\Validation\Rule;
 
 class AdminAppointmentController extends Controller
 {
+    private const STATUSES = [
+        Appointment::STATUS_PENDING, Appointment::STATUS_CONFIRMED,
+        Appointment::STATUS_CANCELLED, Appointment::STATUS_DONE,
+    ];
+
     private function present(Appointment $a): array
     {
         return [
@@ -19,13 +24,16 @@ class AdminAppointmentController extends Controller
             'time' => $a->time,
             'status' => $a->status,
             'service' => ['id' => $a->service_id, 'name' => $a->service?->name],
-            'vehicle_type' => $a->vehicle_type,
-            'plate' => $a->plate,
-            'vehicle_model' => $a->vehicle_model,
-            'name' => $a->name,
-            'email' => $a->email,
-            'phone' => $a->phone,
+            'customer_id' => $a->customer_id,
+            'vehicle_id' => $a->vehicle_id,
+            'vehicle_type' => $a->vehicle?->type,
+            'plate' => $a->vehicle?->plate,
+            'vehicle_model' => $a->vehicle?->model,
+            'name' => $a->customer?->name,
+            'email' => $a->customer?->email,
+            'phone' => $a->customer?->phone,
             'notes' => $a->notes,
+            'managed_by' => $a->manager?->name,
         ];
     }
 
@@ -34,13 +42,11 @@ class AdminAppointmentController extends Controller
     {
         $filters = $request->validate([
             'date' => ['nullable', 'date_format:Y-m-d'],
-            'status' => ['nullable', Rule::in([
-                Appointment::STATUS_PENDING, Appointment::STATUS_CONFIRMED,
-                Appointment::STATUS_CANCELLED, Appointment::STATUS_DONE,
-            ])],
+            'status' => ['nullable', Rule::in(self::STATUSES)],
         ]);
 
-        $query = Appointment::with('service')->orderBy('date')->orderBy('time');
+        $query = Appointment::with(['service', 'customer', 'vehicle', 'manager'])
+            ->orderBy('date')->orderBy('time');
 
         if (! empty($filters['date'])) {
             $query->whereDate('date', $filters['date']);
@@ -52,18 +58,15 @@ class AdminAppointmentController extends Controller
         return response()->json(['data' => $query->limit(300)->get()->map(fn ($a) => $this->present($a))]);
     }
 
-    /** PATCH /api/admin/appointments/{appointment}: canvia l'estat d'una cita. */
+    /** PATCH /api/admin/appointments/{appointment}: canvia l'estat i deixa constància de qui ho fa. */
     public function update(Request $request, Appointment $appointment): JsonResponse
     {
         $data = $request->validate([
-            'status' => ['required', Rule::in([
-                Appointment::STATUS_PENDING, Appointment::STATUS_CONFIRMED,
-                Appointment::STATUS_CANCELLED, Appointment::STATUS_DONE,
-            ])],
+            'status' => ['required', Rule::in(self::STATUSES)],
         ], ['status.in' => "L'estat no és vàlid.", 'status.required' => "Cal indicar l'estat."]);
 
-        $appointment->update(['status' => $data['status']]);
+        $appointment->update(['status' => $data['status'], 'managed_by' => $request->user()->id]);
 
-        return response()->json(['data' => $this->present($appointment->load('service'))]);
+        return response()->json(['data' => $this->present($appointment->load(['service', 'customer', 'vehicle', 'manager']))]);
     }
 }
