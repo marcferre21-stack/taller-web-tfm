@@ -30,4 +30,12 @@ return [
         'email' => env('TALLER_EMAIL', 'info@taller.example'),
         'address' => env('TALLER_ADDRESS', 'Carrer del Taller, 1, 00000 Població'),
     ],
+
+    // Comptes inicials del seeder. En producció les contrasenyes han de venir de l'entorn.
+    'seed' => [
+        'admin_email' => env('SEED_ADMIN_EMAIL', 'admin@taller.example'),
+        'admin_password' => env('SEED_ADMIN_PASSWORD'),
+        'mecanic_email' => env('SEED_MECANIC_EMAIL', 'mecanic@taller.example'),
+        'mecanic_password' => env('SEED_MECANIC_PASSWORD'),
+    ],
 ];

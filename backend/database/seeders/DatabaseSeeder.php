@@ -29,18 +29,24 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // Usuari administrador de proves (només per a desenvolupament).
-        $admin = User::firstOrNew(['email' => 'admin@taller.example']);
-        $admin->name = 'Administrador';
-        $admin->password = Hash::make('canvia-aquesta-contrasenya');
-        $admin->role = 'admin';
-        $admin->save();
+        // Comptes del personal. En desenvolupament i proves hi ha una contrasenya per defecte;
+        // en producció NO: si no es defineix la contrasenya a l'entorn, el compte no es crea.
+        $this->staff('Administrador', config('taller.seed.admin_email'), config('taller.seed.admin_password'), 'admin');
+        $this->staff('Mecànic', config('taller.seed.mecanic_email'), config('taller.seed.mecanic_password'), 'mecanic');
+    }
 
-        // Mecànic de proves (només per a desenvolupament).
-        $mechanic = User::firstOrNew(['email' => 'mecanic@taller.example']);
-        $mechanic->name = 'Mecànic';
-        $mechanic->password = Hash::make('canvia-aquesta-contrasenya');
-        $mechanic->role = 'mecanic';
-        $mechanic->save();
+    private function staff(string $name, string $email, ?string $password, string $role): void
+    {
+        $password ??= app()->isProduction() ? null : 'canvia-aquesta-contrasenya';
+
+        if (blank($password)) {
+            return;
+        }
+
+        $user = User::firstOrNew(['email' => $email]);
+        $user->name = $name;
+        $user->password = Hash::make($password);
+        $user->role = $role;
+        $user->save();
     }
 }

@@ -1,0 +1,3 @@
+FROM caddy:2-alpine
+COPY backend/public /var/www/html/public
+COPY deploy/Caddyfile /etc/caddy/Caddyfile

@@ -1,0 +1,30 @@
+# Porta d'entrada: HTTPS automàtic, API Laravel (PHP-FPM) i web Angular (Node SSR).
+# SITE_ADDRESS és el domini públic (ex.: taller.example.com). En local: http://localhost
+
+{$SITE_ADDRESS:http://localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	handle /api/* {
+		root * /var/www/html/public
+		php_fastcgi backend:9000
+	}
+
+	handle {
+		reverse_proxy frontend:4000
+	}
+}
+
+# Accés intern (només dins la xarxa Docker): el renderitzat SSR crida l'API per aquí.
+:8081 {
+	root * /var/www/html/public
+	php_fastcgi backend:9000
+}

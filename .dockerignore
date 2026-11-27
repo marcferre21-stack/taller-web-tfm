@@ -1,0 +1,9 @@
+**/node_modules
+**/vendor
+**/dist
+**/.angular
+.git
+*.zip
+backend/storage
+backend/tests
+frontend/src

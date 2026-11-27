@@ -1,3 +1,4 @@
 *.zip
 backend-admin/
 frontend/frontend-admin/
+.env.prod
