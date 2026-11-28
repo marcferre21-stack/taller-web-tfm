@@ -2,3 +2,7 @@
 backend-admin/
 frontend/frontend-admin/
 .env.prod
+
+tools/a11y/node_modules/
+tools/a11y/resultats/
+tools/w3c/resultats/
