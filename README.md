@@ -6,7 +6,7 @@ Aplicació web per a un taller mecànic de cotxes i motos: **part pública** (se
 - **Backend:** Laravel 13 (API REST, autenticació amb tokens de Sanctum)
 - **Base de dades:** MySQL 8.4
 - **Producció:** Docker Compose amb Caddy (HTTPS automàtic), Angular SSR, Laravel (PHP-FPM) i MySQL
-- **Beta pública:** https://tallermarcferre.duckdns.org (màquina de CloudTime de la UOC; si no respon, la màquina pot estar aturada)
+- **Beta pública:** https://tallermarcferre.duckdns.org (servidor extern de la UOC; si no respon, el servidor pot estar aturat)
 
 Treball final de màster · Màster Universitari en Desenvolupament de Llocs i Aplicacions Web · Marc Ferré Pedrero · estat: PAC 3.
 

@@ -40,7 +40,7 @@ Per aturar-ho: `... down` (afegeix `-v` només si vols esborrar també la base d
 
 > Aquest conjunt (`-f docker-compose.prod.yml`) és independent del `docker-compose.yml` de desenvolupament (que només engega MySQL al port 3307).
 
-## 2. Servidor públic (màquina Linux de CloudTime, UOC)
+## 2. Servidor públic (servidor extern de la UOC, màquina Linux)
 
 Desplegament real de la beta: Ubuntu 22.04, 2 vCPU, 2 GB de RAM, Docker ja instal·lat. Els passos són els mateixos a qualsevol servidor Linux amb Docker.
 
