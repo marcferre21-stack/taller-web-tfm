@@ -38,6 +38,8 @@ services:
     environment:
       API_URL: http://caddy:8081/api
       NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-localhost}
+      # Caddy (proxy invers) envia X-Forwarded-*; sense això Angular els descarta i serveix sempre la versió CSR.
+      NG_TRUST_PROXY_HEADERS: x-forwarded-for,x-forwarded-host,x-forwarded-proto,x-forwarded-port
     depends_on:
       - backend
 

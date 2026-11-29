@@ -70,7 +70,7 @@ Desplegament real de la beta: Ubuntu 22.04, 2 vCPU, 2 GB de RAM, Docker ja insta
    APP_URL=https://<domini>
    NG_ALLOWED_HOSTS=<domini>
    ```
-   Caddy obté sol el certificat de Let's Encrypt (cal que els ports 80 i 443 arribin a la màquina). `NG_ALLOWED_HOSTS` és necessari perquè el renderitzat al servidor d'Angular rebutja els hosts no autoritzats (protecció contra SSRF).
+   Caddy obté sol el certificat de Let's Encrypt (cal que els ports 80 i 443 arribin a la màquina). `NG_ALLOWED_HOSTS` és necessari perquè el renderitzat al servidor d'Angular rebutja els hosts no autoritzats (protecció contra SSRF). Pel mateix motiu, el `docker-compose.prod.yml` defineix `NG_TRUST_PROXY_HEADERS` perquè Angular accepti les capçaleres `X-Forwarded-*` que afegeix Caddy; si no, descarta el renderitzat i serveix sempre la versió de client (CSR).
 7. **Construir i engegar**, una imatge cada cop per no esgotar la memòria:
    ```bash
    export COMPOSE_PARALLEL_LIMIT=1
