@@ -4,7 +4,7 @@
     <section class="card">
       <h2>Com trobar-nos</h2>
       <p>{{ site.address }}</p>
-      <p>Telèfon: <a href="tel:{{ site.phone }}">{{ site.phone }}</a></p>
+      <p>Telèfon: <a [href]="'tel:' + site.phone.replaceAll(' ', '')">{{ site.phone }}</a></p>
       <p>Correu: <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
     </section>
     <section class="card">

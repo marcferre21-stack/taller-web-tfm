@@ -36,7 +36,7 @@
             <li class="card item">
               <div>
                 <h3>{{ c.name }}</h3>
-                <p><a [href]="'mailto:' + c.email">{{ c.email }}</a> · <a [href]="'tel:' + c.phone">{{ c.phone }}</a></p>
+                <p><a [href]="'mailto:' + c.email">{{ c.email }}</a> · <a [href]="'tel:' + c.phone.replaceAll(' ', '')">{{ c.phone }}</a></p>
                 <p class="meta">
                   {{ c.vehicles.length }} {{ c.vehicles.length === 1 ? 'vehicle' : 'vehicles' }}
                   @for (v of c.vehicles; track v.id) { <span class="plate">{{ v.plate }}</span> }
@@ -57,7 +57,7 @@
           <h2 id="h-fitxa">{{ d.name }}</h2>
           <button type="button" class="btn btn-secondary" (click)="close()">Tanca</button>
         </div>
-        <p><a [href]="'mailto:' + d.email">{{ d.email }}</a> · <a [href]="'tel:' + d.phone">{{ d.phone }}</a></p>
+        <p><a [href]="'mailto:' + d.email">{{ d.email }}</a> · <a [href]="'tel:' + d.phone.replaceAll(' ', '')">{{ d.phone }}</a></p>
 
         <h3>Vehicles</h3>
         <ul class="plain">

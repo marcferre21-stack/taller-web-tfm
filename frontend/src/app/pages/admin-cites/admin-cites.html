@@ -46,7 +46,7 @@
             </h2>
             <p><strong>{{ a.service.name }}</strong> · {{ a.vehicle_type === 'moto' ? 'Moto' : 'Cotxe' }}
               {{ a.plate }}@if (a.vehicle_model) { · {{ a.vehicle_model }} }</p>
-            <p>{{ a.name }} · <a [href]="'mailto:' + a.email">{{ a.email }}</a> · <a [href]="'tel:' + a.phone">{{ a.phone }}</a></p>
+            <p>{{ a.name }} · <a [href]="'mailto:' + a.email">{{ a.email }}</a> · <a [href]="'tel:' + a.phone.replaceAll(' ', '')">{{ a.phone }}</a></p>
             @if (a.notes) { <p class="notes">{{ a.notes }}</p> }
             <p class="ref">Codi {{ a.reference }}@if (a.managed_by) { · Gestionada per {{ a.managed_by }} }</p>
           </div>
