@@ -58,7 +58,7 @@ En producció el seeder **no crea cap compte** si la contrasenya no ve de l'ento
 
 ## Proves
 
-A `backend/`: `php artisan test`. Són 44 proves funcionals (cites, accés, clients i vehicles, pressupostos, correus i seeder) i s'executen amb SQLite en memòria, de manera que no toquen la base de dades de desenvolupament.
+A `backend/`: `php artisan test`. Són 72 proves funcionals (cites, disponibilitat, contacte, accés, clients i vehicles, altes del personal, pressupostos, correus i seeder) i s'executen amb SQLite en memòria, de manera que no toquen la base de dades de desenvolupament.
 
 ## Producció amb Docker
 

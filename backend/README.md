@@ -1,58 +1,58 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backend: API REST del taller
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API en **Laravel 13** (PHP 8.3) per a la plataforma web del taller de cotxes i motos. Serveix la part pública (serveis, disponibilitat, cita prèvia i formulari de contacte) i el panell del personal (cites, clients, vehicles, pressupostos i formularis de contacte). L'autenticació del personal és amb tokens de **Laravel Sanctum**.
 
-## About Laravel
+La posada en marxa completa (base de dades, frontend, comptes de prova, Docker i producció) és al [`README.md`](../README.md) de l'arrel del projecte i a [`DESPLEGAMENT.md`](../DESPLEGAMENT.md). Aquest fitxer només descriu el backend.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Estructura
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Ruta | Contingut |
+|---|---|
+| `routes/api.php` | Definició de totes les rutes, amb els límits de peticions (`throttle`) i els middleware d'accés |
+| `app/Http/Controllers/Api/` | Controladors prims: serveis, disponibilitat, cites, contacte, accés i les quatre àrees del personal (cites, clients, pressupostos i formularis) |
+| `app/Http/Requests/` | Validació de la disponibilitat i de la creació d'una cita (`FormRequest`) |
+| `app/Http/Middleware/` | `EnsureStaff` (administrador o mecànic) i `EnsureAdmin` (només administrador) |
+| `app/Models/` | Models Eloquent: `Service`, `Customer`, `Vehicle`, `Appointment`, `Quote`, `QuoteLine`, `ContactMessage` i `User` |
+| `app/Services/` | `AvailabilityService` (franges lliures i regles de reserva), `CustomerVehicleResolver` (client i vehicle existents o nous) i `Notifier` (correus d'avís) |
+| `app/Mail/` | Correus: cita rebuda, canvi d'estat de la cita i pressupost enviat |
+| `config/taller.php` | Horari d'obertura, franges de 30 minuts, antelació de reserva i dades del negoci |
+| `database/migrations/` | Migracions (13) |
+| `database/seeders/` | Catàleg de serveis i comptes del personal |
+| `tests/Feature/` | Proves funcionals de l'API |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Regles de reserva
 
-## Learning Laravel
+Es canvien a `config/taller.php`, sense tocar el codi:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- El taller obre de dilluns a divendres, de 8:30 a 13:00 i de 15:00 a 18:30, amb cites cada 30 minuts i una cita per franja.
+- Les cites que demana el públic han de tenir 12 dies naturals d'antelació (`min_days_ahead` = 13) i com a màxim 60 dies (`max_days_ahead`).
+- El personal pot reservar des d'avui mateix (`staff_min_days_ahead` = 0).
+- La mateixa regla es comprova al servidor, de manera que no es pot saltar amb una petició directa.
+- La reserva s'executa dins d'una transacció amb `lockForUpdate`, perquè dues persones no puguin agafar la mateixa franja alhora.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Accés i límits
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Les rutes `/api/admin/*` exigeixen un token i un rol de personal. L'esborrat de clients i de formularis de contacte només el pot fer l'administrador.
+- Límits de peticions per minut: 10 per a `POST /api/appointments`, 5 per a `POST /api/contact-messages` i 5 per a `POST /api/login`.
+- Les respostes d'error segueixen les convencions de Laravel: 401 sense sessió, 403 sense permís, 422 amb errors per camp i 429 per límit de peticions.
+- `Notifier` envia els correus dins d'un `try/catch`: si l'enviament falla, es deixa constància al registre i l'operació principal continua. A la beta `MAIL_MAILER=log`.
 
-## Agentic Development
+## Proves
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+php artisan test
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Són 72 proves funcionals (cites, disponibilitat, contacte, accés, clients i vehicles, altes del personal, pressupostos, correus i seeder). S'executen amb SQLite en memòria (`phpunit.xml`), de manera que no toquen la base de dades de desenvolupament.
 
-## Contributing
+## Llista de rutes
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+La taula completa de rutes i d'accessos és al [`README.md`](../README.md) de l'arrel (secció «API»). També es pot veure amb:
 
-## Code of Conduct
+```
+php artisan route:list --path=api
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Llicència
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+El projecte és un treball acadèmic. Laravel és programari lliure amb [llicència MIT](https://opensource.org/licenses/MIT).
