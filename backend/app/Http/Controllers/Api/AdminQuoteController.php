@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Quote;
+use App\Models\Customer;
 use App\Models\QuoteLine;
-use App\Models\Vehicle;
+use App\Services\CustomerVehicleResolver;
 use App\Services\Notifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,10 @@ use Illuminate\Validation\ValidationException;
 class AdminQuoteController extends Controller
 {
     private const RELATIONS = ['customer', 'vehicle', 'author', 'lines'];
+
+    public function __construct(private readonly CustomerVehicleResolver $people)
+    {
+    }
 
     private function present(Quote $q): array
     {
@@ -72,17 +77,22 @@ class AdminQuoteController extends Controller
         return response()->json(['data' => $this->present($quote->load(self::RELATIONS))]);
     }
 
-    /** POST /api/admin/quotes */
+    /**
+     * POST /api/admin/quotes
+     * El client i el vehicle es poden triar (customer_id, vehicle_id) o crear de nou (new_customer, new_vehicle).
+     */
     public function store(Request $request): JsonResponse
     {
         $data = $this->validated($request);
-        $this->checkOwnership($data);
 
         $quote = DB::transaction(function () use ($data, $request) {
+            [$customer, $vehicle] = $this->people->resolve($data);
+            $this->checkAppointment($data, $customer);
+
             $issued = CarbonImmutable::today();
             $quote = Quote::create([
-                'customer_id' => $data['customer_id'],
-                'vehicle_id' => $data['vehicle_id'],
+                'customer_id' => $customer->id,
+                'vehicle_id' => $vehicle->id,
                 'appointment_id' => $data['appointment_id'] ?? null,
                 'created_by' => $request->user()->id,
                 'status' => Quote::STATUS_DRAFT,
@@ -105,12 +115,14 @@ class AdminQuoteController extends Controller
     {
         $this->ensureDraft($quote);
         $data = $this->validated($request);
-        $this->checkOwnership($data);
 
         DB::transaction(function () use ($quote, $data) {
+            [$customer, $vehicle] = $this->people->resolve($data);
+            $this->checkAppointment($data, $customer);
+
             $quote->update([
-                'customer_id' => $data['customer_id'],
-                'vehicle_id' => $data['vehicle_id'],
+                'customer_id' => $customer->id,
+                'vehicle_id' => $vehicle->id,
                 'appointment_id' => $data['appointment_id'] ?? null,
                 'valid_until' => $data['valid_until'] ?? $quote->valid_until,
                 'tax_rate' => $data['tax_rate'] ?? $quote->tax_rate,
@@ -162,9 +174,7 @@ class AdminQuoteController extends Controller
     {
         $minValid = CarbonImmutable::today()->addWeekdays(Quote::MIN_VALID_WEEKDAYS)->toDateString();
 
-        return $request->validate([
-            'customer_id' => ['required', 'integer', 'exists:customers,id'],
-            'vehicle_id' => ['required', 'integer', 'exists:vehicles,id'],
+        return $this->people->validate($request, [
             'appointment_id' => ['nullable', 'integer', 'exists:appointments,id'],
             'valid_until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:' . $minValid],
             'tax_rate' => ['nullable', 'numeric', 'between:0,100'],
@@ -182,14 +192,11 @@ class AdminQuoteController extends Controller
         ]);
     }
 
-    /** El vehicle (i la cita, si n'hi ha) han de pertànyer al client del pressupost. */
-    private function checkOwnership(array $data): void
+    /** La cita vinculada (si n'hi ha) ha de ser del mateix client. Dins la transacció: si falla, es desfà tot. */
+    private function checkAppointment(array $data, Customer $customer): void
     {
-        if (! Vehicle::whereKey($data['vehicle_id'])->where('customer_id', $data['customer_id'])->exists()) {
-            throw ValidationException::withMessages(['vehicle_id' => ['El vehicle no pertany a aquest client.']]);
-        }
         if (! empty($data['appointment_id'])
-            && ! Appointment::whereKey($data['appointment_id'])->where('customer_id', $data['customer_id'])->exists()) {
+            && ! Appointment::whereKey($data['appointment_id'])->where('customer_id', $customer->id)->exists()) {
             throw ValidationException::withMessages(['appointment_id' => ['La cita no pertany a aquest client.']]);
         }
     }

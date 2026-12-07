@@ -55,17 +55,27 @@ async function css(url) {
 
 console.log(`Validacio W3C · ${BASE}\n`);
 const out = [];
-const only = process.argv.slice(2).map((x) => x.toLowerCase());
+const args = process.argv.slice(2);
+// --css: nomes valida el CSS; --html: nomes valida l'HTML (si el validador del CSS et limita, repeteix-ho mes tard)
+const onlyCss = args.includes('--css');
+const onlyHtml = args.includes('--html');
+const only = args.filter((x) => !x.startsWith('--')).map((x) => x.toLowerCase());
 for (const [name, path] of PAGES.filter(([n]) => only.length === 0 || only.includes(n.toLowerCase()))) {
   const url = BASE + path;
   const row = { pagina: name, url };
-  try { row.html = await html(url); } catch (e) { row.html = { error: e.message }; }
-  await sleep(6000);
-  try { row.css = await css(url); } catch (e) { row.css = { error: e.message }; }
-  await sleep(6000);
+  row.html = { errors: [], warnings: [] };
+  row.css = { nErrors: 0, nWarnings: 0, errors: [], warnings: [] };
+  if (!onlyCss) {
+    try { row.html = await html(url); } catch (e) { row.html = { error: e.message }; }
+    await sleep(6000);
+  }
+  if (!onlyHtml) {
+    try { row.css = await css(url); } catch (e) { row.css = { error: e.message }; }
+    await sleep(6000);
+  }
   out.push(row);
-  const h = row.html.error ? `error: ${row.html.error}` : `${row.html.errors.length} errors, ${row.html.warnings.length} avisos`;
-  const c = row.css.error ? `error: ${row.css.error}` : `${row.css.nErrors} errors, ${row.css.nWarnings} avisos`;
+  const h = onlyCss ? '(no validat)' : row.html.error ? `error: ${row.html.error}` : `${row.html.errors.length} errors, ${row.html.warnings.length} avisos`;
+  const c = onlyHtml ? '(no validat)' : row.css.error ? `error: ${row.css.error}` : `${row.css.nErrors} errors, ${row.css.nWarnings} avisos`;
   console.log(`${name.padEnd(12)} HTML: ${h.padEnd(28)} CSS: ${c}`);
   for (const m of row.html.errors ?? []) console.log(`    HTML error  ${m.slice(0, 200)}`);
   for (const m of row.html.warnings ?? []) console.log(`    HTML avis   ${m.slice(0, 200)}`);

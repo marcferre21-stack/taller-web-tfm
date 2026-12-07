@@ -1,16 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminNav } from '../../admin-nav';
 import { ApiService } from '../../api.service';
 import { AuthService } from '../../auth.service';
+import { ClientVehiclePicker } from '../../client-vehicle-picker/client-vehicle-picker';
 import { eur } from '../../format';
 import { Customer, QuoteLine, QuoteLineKind, ValidationErrors } from '../../models';
 
 @Component({
   selector: 'app-admin-pressupost-form',
-  imports: [FormsModule, AdminNav, RouterLink],
+  imports: [FormsModule, AdminNav, RouterLink, ClientVehiclePicker],
   templateUrl: './admin-pressupost-form.html',
   styleUrl: './admin-pressupost-form.scss',
 })
@@ -29,8 +30,10 @@ export class AdminPressupostForm {
   protected readonly saving = signal(false);
   protected readonly errors = signal<string[]>([]);
 
-  protected customerId: number | null = null;
-  protected vehicleId: number | null = null;
+  /** Client i vehicle: es trien o es creen al selector; aquí només hi ha la selecció inicial. */
+  private readonly picker = viewChild(ClientVehiclePicker);
+  protected readonly initialCustomerId = signal<number | null>(null);
+  protected readonly initialVehicleId = signal<number | null>(null);
   protected validUntil = '';
   protected taxRate = 21;
   protected notes = '';
@@ -49,8 +52,7 @@ export class AdminPressupostForm {
         this.customers.set(list);
         const preselected = Number(this.route.snapshot.queryParamMap.get('client'));
         if (!this.quoteId && preselected && list.some((c) => c.id === preselected)) {
-          this.customerId = preselected;
-          this.onCustomerChange();
+          this.initialCustomerId.set(preselected);
         }
       },
       error: (err: HttpErrorResponse) => this.handleError(err, "No s'han pogut carregar els clients."),
@@ -63,8 +65,8 @@ export class AdminPressupostForm {
             this.router.navigate(['/admin/pressupostos', q.id]);
             return;
           }
-          this.customerId = q.customer.id;
-          this.vehicleId = q.vehicle.id;
+          this.initialCustomerId.set(q.customer.id);
+          this.initialVehicleId.set(q.vehicle.id);
           this.validUntil = q.valid_until;
           this.taxRate = q.tax_rate;
           this.notes = q.notes ?? '';
@@ -77,14 +79,6 @@ export class AdminPressupostForm {
 
   private emptyLine(): QuoteLine {
     return { kind: 'labour', description: '', quantity: 1, unit_price: 0 };
-  }
-
-  protected vehicles() {
-    return this.customers()?.find((c) => c.id === this.customerId)?.vehicles ?? [];
-  }
-
-  protected onCustomerChange(): void {
-    this.vehicleId = this.vehicles()[0]?.id ?? null;
   }
 
   protected addLine(): void {
@@ -113,13 +107,13 @@ export class AdminPressupostForm {
 
   protected save(): void {
     this.errors.set([]);
-    if (!this.customerId || !this.vehicleId) {
-      this.errors.set(['Cal triar un client i un dels seus vehicles.']);
+    const who = this.picker()?.getValue();
+    if (!who) {
+      this.errors.set(['Cal triar o crear el client i el vehicle (revisa els camps marcats).']);
       return;
     }
     const body = {
-      customer_id: this.customerId,
-      vehicle_id: this.vehicleId,
+      ...who,
       valid_until: this.validUntil || null,
       tax_rate: Number(this.taxRate),
       notes: this.notes.trim() || null,

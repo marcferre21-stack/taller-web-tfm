@@ -7,7 +7,6 @@ use App\Models\Customer;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Vehicle;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -26,12 +25,7 @@ class CustomerVehicleTest extends TestCase
 
     private function day(int $offset = 0): string
     {
-        $date = CarbonImmutable::tomorrow();
-        while ($date->isWeekend()) {
-            $date = $date->addDay();
-        }
-
-        return $date->addWeekdays($offset)->toDateString();
+        return $this->firstBookableDay()->addWeekdays($offset)->toDateString();
     }
 
     private function book(Service $service, array $overrides = [])

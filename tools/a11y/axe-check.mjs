@@ -67,7 +67,7 @@ function ymd(d) {
 function nextWeekdays(n) {
   const out = [];
   const d = new Date();
-  d.setDate(d.getDate() + 3);
+  d.setDate(d.getDate() + 13); // antelacio minima de la cita: 12 dies naturals
   while (out.length < n) {
     if (d.getDay() >= 1 && d.getDay() <= 5) out.push(ymd(d));
     d.setDate(d.getDate() + 1);
@@ -103,12 +103,30 @@ async function fillAppointment(page) {
   await sleep(300);
 }
 
+async function fillContact(page, { invalid = false } = {}) {
+  await go(page, '/contacte');
+  if (invalid) {
+    await page.getByRole('button', { name: 'Envia el missatge' }).click();
+  } else {
+    await page.locator('#c-name').fill('Client Prova');
+    await page.locator('#c-email').fill('prova@example.com');
+    await page.locator('#c-phone').fill('600000000');
+    await page.locator('#c-topic').selectOption('consulta');
+    await page.locator('#c-message').fill('Missatge de prova per a l\'analisi automatica.');
+    await page.locator('#c-extra').fill('Informacio addicional de prova.');
+    await page.locator('input[type=checkbox]').check();
+  }
+  await sleep(300);
+}
+
 async function publicViews(browser, width) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, locale: 'ca-ES' });
   const page = await ctx.newPage();
   await check('Inici', width, page, () => go(page, '/'));
   await check('Serveis', width, page, () => go(page, '/serveis'));
   await check('Contacte', width, page, () => go(page, '/contacte'));
+  await check('Contacte (amb errors)', width, page, () => fillContact(page, { invalid: true }));
+  await check('Contacte (omplert)', width, page, () => fillContact(page));
   await check('Cita previa (buit)', width, page, () => go(page, '/cita-previa'));
   await check('Cita previa (omplert)', width, page, () => fillAppointment(page));
   await check('Politica de privacitat', width, page, () => go(page, '/privacitat'));
@@ -131,6 +149,29 @@ async function panelViews(browser, width) {
     await go(page, '/admin/clients');
     await page.getByRole('button', { name: /Obre la fitxa/ }).first().click();
     await sleep(800);
+  });
+  await check('Panel: formularis de contacte', width, page, () => go(page, '/admin/formularis'));
+  await check('Panel: nova cita (client existent)', width, page, async () => {
+    await go(page, '/admin/cites/nova');
+    await page.locator('#c-client').selectOption({ index: 1 });
+    await sleep(300);
+  });
+  await check('Panel: nova cita (client i vehicle nous)', width, page, async () => {
+    await go(page, '/admin/cites/nova');
+    await page.getByLabel('Client nou').check();
+    await sleep(300);
+  });
+  await check('Panel: nova cita (amb errors)', width, page, async () => {
+    await go(page, '/admin/cites/nova');
+    await page.getByLabel('Client nou').check();
+    await page.getByRole('button', { name: 'Crea la cita' }).click();
+    await sleep(300);
+  });
+  await check('Panel: nou client', width, page, () => go(page, '/admin/clients/nou'));
+  await check('Panel: pressupost amb client nou', width, page, async () => {
+    await go(page, '/admin/pressupostos/nou');
+    await page.getByLabel('Client nou').check();
+    await sleep(300);
   });
   await check('Panel: llistat de pressupostos', width, page, () => go(page, '/admin/pressupostos'));
   await check('Panel: formulari de pressupost', width, page, () => go(page, '/admin/pressupostos/nou'));

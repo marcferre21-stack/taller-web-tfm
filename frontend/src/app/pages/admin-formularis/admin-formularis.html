@@ -1,0 +1,78 @@
+<div class="container">
+  <div class="head">
+    <h1>Formularis</h1>
+    <p class="who">
+      {{ user()?.name }}
+      <button type="button" class="btn btn-secondary" (click)="logout()">Tanca la sessió</button>
+    </p>
+  </div>
+
+  <app-admin-nav current="formularis" />
+
+  <p>Missatges enviats des del formulari de contacte del web.
+    @if (newCount() > 0) { <strong>{{ newCount() }} {{ newCount() === 1 ? 'nou' : 'nous' }}.</strong> }
+  </p>
+
+  <form class="filters" (ngSubmit)="load()">
+    <div class="field">
+      <label for="f-status">Estat</label>
+      <select id="f-status" name="status" [(ngModel)]="status" (ngModelChange)="load()">
+        <option value="">Tots</option>
+        @for (o of statusOptions; track o[0]) {
+          <option [value]="o[0]">{{ o[1] }}</option>
+        }
+      </select>
+    </div>
+  </form>
+
+  <div role="status">
+    @if (info(); as m) { <p class="alert alert-ok">{{ m }}</p> }
+  </div>
+  @if (error(); as e) { <p class="alert alert-error" role="alert">{{ e }}</p> }
+
+  @if (messages() === null) {
+    <p role="status">Carregant formularis…</p>
+  } @else if (messages()!.length === 0) {
+    <p role="status">No hi ha cap formulari amb aquest filtre.</p>
+  } @else {
+    <ul class="list">
+      @for (m of messages(); track m.id) {
+        <li class="card item" [attr.data-status]="m.status">
+          <div class="main">
+            <h2>{{ m.name }}
+              <span class="badge" [attr.data-status]="m.status">{{ statusLabels[m.status] }}</span>
+              <span class="topic">{{ m.topic_label }}</span>
+            </h2>
+            <p class="when">Rebut el {{ m.received_at | date: 'dd/MM/yyyy HH:mm' }}@if (m.handled_by) { · Gestionat per {{ m.handled_by }} }</p>
+            <p>
+              <a [href]="'mailto:' + m.email">{{ m.email }}</a>
+              @if (m.phone) { · <a [href]="'tel:' + m.phone.replaceAll(' ', '')">{{ m.phone }}</a> }
+            </p>
+            <h3>Què necessita</h3>
+            <p class="text">{{ m.message }}</p>
+            @if (m.extra) {
+              <h3>Informació addicional</h3>
+              <p class="text">{{ m.extra }}</p>
+            }
+          </div>
+          <div class="actions" role="group" [attr.aria-label]="'Gestiona el formulari de ' + m.name">
+            @for (o of statusOptions; track o[0]) {
+              @if (o[0] !== m.status) {
+                <button type="button" class="btn btn-secondary" (click)="change(m, o[0])">Marca com a {{ o[1].toLowerCase() }}</button>
+              }
+            }
+            @if (isAdmin()) {
+              @if (confirmingDelete() !== m.id) {
+                <button type="button" class="btn btn-danger" (click)="confirmingDelete.set(m.id)">Esborra</button>
+              } @else {
+                <p class="alert alert-error" role="alert">Aquest formulari s'esborrarà per sempre.</p>
+                <button type="button" class="btn btn-danger" (click)="remove(m)">Confirma l'esborrat</button>
+                <button type="button" class="btn btn-secondary" (click)="confirmingDelete.set(null)">Cancel·la</button>
+              }
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

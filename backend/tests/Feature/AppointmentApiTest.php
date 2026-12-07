@@ -24,15 +24,10 @@ class AppointmentApiTest extends TestCase
         ]);
     }
 
-    /** Pròxim dia laborable (dilluns a divendres) a partir de demà. */
+    /** Primer dia laborable en què es pot demanar cita (12 dies naturals d'antelació). */
     private function nextWorkingDay(): CarbonImmutable
     {
-        $date = CarbonImmutable::tomorrow();
-        while ($date->isWeekend()) {
-            $date = $date->addDay();
-        }
-
-        return $date;
+        return $this->firstBookableDay();
     }
 
     private function payload(Service $service, array $overrides = []): array
@@ -78,7 +73,7 @@ class AppointmentApiTest extends TestCase
     public function test_cap_franja_en_cap_de_setmana(): void
     {
         $service = $this->service();
-        $saturday = CarbonImmutable::tomorrow()->next(CarbonImmutable::SATURDAY);
+        $saturday = $this->firstBookableDay()->next(CarbonImmutable::SATURDAY);
 
         $this->getJson('/api/availability?' . http_build_query([
             'date' => $saturday->toDateString(),
@@ -149,9 +144,35 @@ class AppointmentApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('date');
 
-        $saturday = CarbonImmutable::tomorrow()->next(CarbonImmutable::SATURDAY);
+        $saturday = $this->firstBookableDay()->next(CarbonImmutable::SATURDAY);
         $this->postJson('/api/appointments', $this->payload($service, ['date' => $saturday->toDateString()]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('date');
     }
+
+    public function test_no_es_pot_reservar_dins_dels_12_dies_naturals_seguents(): void
+    {
+        $service = $this->service();
+
+        // Cap dia laborable des de demà fins a avui + 12 és reservable.
+        for ($n = 1; $n <= 12; $n++) {
+            $date = CarbonImmutable::today()->addDays($n);
+            if ($date->isWeekend()) {
+                continue;
+            }
+
+            $this->postJson('/api/appointments', $this->payload($service, ['date' => $date->toDateString()]))
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('date');
+
+            $this->getJson('/api/availability?' . http_build_query(['date' => $date->toDateString(), 'service_id' => $service->id]))
+                ->assertOk()->assertJsonPath('slots', []);
+        }
+
+        // El dia 13 sí (si és laborable; si no, el primer laborable següent).
+        $this->postJson('/api/appointments', $this->payload($service, ['date' => $this->firstBookableDay()->toDateString()]))
+            ->assertCreated();
+        $this->assertGreaterThanOrEqual(13, CarbonImmutable::today()->diffInDays($this->firstBookableDay()));
+    }
 }
+

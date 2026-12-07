@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
       <a routerLink="/admin" [class.active]="current() === 'cites'" [attr.aria-current]="current() === 'cites' ? 'page' : null">Cites</a>
       <a routerLink="/admin/clients" [class.active]="current() === 'clients'" [attr.aria-current]="current() === 'clients' ? 'page' : null">Clients</a>
       <a routerLink="/admin/pressupostos" [class.active]="current() === 'pressupostos'" [attr.aria-current]="current() === 'pressupostos' ? 'page' : null">Pressupostos</a>
+      <a routerLink="/admin/formularis" [class.active]="current() === 'formularis'" [attr.aria-current]="current() === 'formularis' ? 'page' : null">Formularis</a>
     </nav>
   `,
   styles: `
@@ -19,5 +20,5 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class AdminNav {
-  readonly current = input.required<'cites' | 'clients' | 'pressupostos'>();
+  readonly current = input.required<'cites' | 'clients' | 'pressupostos' | 'formularis'>();
 }

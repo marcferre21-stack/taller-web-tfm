@@ -1,15 +1,36 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors as NgValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../api.service';
+import { dateCa } from '../../format';
 import { AppointmentCreated, AppointmentRequest, Service, Slot, ValidationErrors } from '../../models';
+import { BOOKING } from '../../site.config';
 
 /** Format AAAA-MM-DD en hora local (toISOString usaria UTC i podria canviar el dia). */
 function toIsoDate(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Dia d'avui + n dies, en format AAAA-MM-DD (hora local). */
+function inDays(n: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return toIsoDate(d);
+}
+
+/** La data ha d'estar dins l'interval reservable i ser dia laborable (dilluns a divendres). */
+function bookableDate(min: string, max: string): ValidatorFn {
+  return (control: AbstractControl): NgValidationErrors | null => {
+    const value = control.value as string;
+    if (!value) return null;                       // el "required" ja ho cobreix
+    if (value < min) return { tooSoon: true };
+    if (value > max) return { tooLate: true };
+    const weekday = new Date(`${value}T12:00:00`).getDay();
+    return weekday === 0 || weekday === 6 ? { closedDay: true } : null;
+  };
 }
 
 @Component({
@@ -34,16 +55,19 @@ export class CitaPrevia {
 
   protected readonly availableSlots = computed(() => (this.slots() ?? []).filter((s) => s.available));
 
-  // Dates permeses al selector: de demà a 60 dies. El backend ho torna a validar.
-  protected readonly minDate = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return toIsoDate(d); })();
-  protected readonly maxDate = (() => { const d = new Date(); d.setDate(d.getDate() + 60); return toIsoDate(d); })();
+  // Dates reservables: els 12 dies naturals següents a avui queden deshabilitats al calendari.
+  // El backend ho torna a validar.
+  protected readonly minDate = inDays(BOOKING.minDaysAhead);
+  protected readonly maxDate = inDays(BOOKING.maxDaysAhead);
+  protected readonly blockedDays = BOOKING.blockedDaysAhead;
+  protected readonly minDateLabel = dateCa(this.minDate);
 
   protected readonly form = this.fb.nonNullable.group({
     service_id: [0, [Validators.required, Validators.min(1)]],
     vehicle_type: ['cotxe' as 'cotxe' | 'moto', Validators.required],
     plate: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9][A-Za-z0-9 -]{2,11}$/)]],
     vehicle_model: [''],
-    date: ['', Validators.required],
+    date: ['', [Validators.required, bookableDate(this.minDate, this.maxDate)]],
     time: ['', Validators.required],
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     email: ['', [Validators.required, Validators.email]],
@@ -105,6 +129,9 @@ export class CitaPrevia {
       minlength: 'Massa curt.',
       maxlength: 'Massa llarg.',
       requiredTrue: 'Cal acceptar la política de privacitat.',
+      tooSoon: `Les cites es demanen amb ${this.blockedDays} dies naturals d'antelació. La primera data disponible és el ${this.minDateLabel}.`,
+      tooLate: 'Només es poden demanar cites fins a 60 dies vista.',
+      closedDay: 'El taller tanca dissabtes i diumenges. Tria un dia de dilluns a divendres.',
     };
     return messages[Object.keys(c.errors)[0]] ?? 'Valor no vàlid.';
   }

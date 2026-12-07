@@ -17,4 +17,92 @@
       </dl>
     </section>
   </div>
+
+  <section class="contact-form" aria-labelledby="h-form">
+    <h2 id="h-form">Escriu-nos</h2>
+
+    @if (sent()) {
+      <div class="alert alert-ok" role="status">
+        <h3>Missatge enviat</h3>
+        <p>Gràcies! El taller el rebrà i et respondrà tan aviat com pugui, al correu o al telèfon que ens has indicat.</p>
+      </div>
+      <p><button type="button" class="btn btn-secondary" (click)="another()">Envia un altre missatge</button></p>
+    } @else {
+      <p>Explica'ns qui ets i què necessites. Els camps amb * són obligatoris. Si el que vols és una cita, pots demanar-la directament a
+        <a routerLink="/cita-previa">cita prèvia</a>.</p>
+
+      @if (serverError(); as msg) {
+        <div class="alert alert-error" role="alert">{{ msg }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <fieldset>
+          <legend>Qui ets</legend>
+
+          <div class="field">
+            <label for="c-name">Nom i cognoms *</label>
+            <input id="c-name" formControlName="name" autocomplete="name" [attr.aria-invalid]="!!errorFor('name')">
+            @if (errorFor('name'); as e) { <span class="error">{{ e }}</span> }
+          </div>
+
+          <div class="field">
+            <label for="c-email">Correu electrònic *</label>
+            <input id="c-email" type="email" formControlName="email" autocomplete="email" [attr.aria-invalid]="!!errorFor('email')">
+            @if (errorFor('email'); as e) { <span class="error">{{ e }}</span> }
+          </div>
+
+          <div class="field">
+            <label for="c-phone">Telèfon</label>
+            <input id="c-phone" type="tel" formControlName="phone" autocomplete="tel" [attr.aria-invalid]="!!errorFor('phone')">
+            <span class="hint">Opcional, si prefereixes que et truquem.</span>
+            @if (errorFor('phone'); as e) { <span class="error">{{ e }}</span> }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Què necessites</legend>
+
+          <div class="field">
+            <label for="c-topic">Motiu *</label>
+            <select id="c-topic" formControlName="topic" [attr.aria-invalid]="!!errorFor('topic')">
+              <option value="" disabled>Tria una opció</option>
+              @for (t of topics; track t[0]) {
+                <option [value]="t[0]">{{ t[1] }}</option>
+              }
+            </select>
+            @if (errorFor('topic'); as e) { <span class="error">{{ e }}</span> }
+          </div>
+
+          <div class="field">
+            <label for="c-message">Explica'ns què necessites *</label>
+            <textarea id="c-message" rows="5" formControlName="message" [attr.aria-invalid]="!!errorFor('message')"></textarea>
+            @if (errorFor('message'); as e) { <span class="error">{{ e }}</span> }
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Informació addicional</legend>
+
+          <div class="field">
+            <label for="c-extra">Dades que ens poden ajudar</label>
+            <textarea id="c-extra" rows="3" formControlName="extra" aria-describedby="c-extra-hint"></textarea>
+            <span id="c-extra-hint" class="hint">Opcional. Per exemple: marca, model i matrícula del vehicle, o a quina hora et va bé que et contactem.</span>
+            @if (errorFor('extra'); as e) { <span class="error">{{ e }}</span> }
+          </div>
+
+          <div class="field checkbox">
+            <label>
+              <input type="checkbox" formControlName="privacy_accepted">
+              <span>He llegit la <a routerLink="/privacitat" target="_blank">política de privacitat</a> i accepto que el taller tracti les meves dades només per respondre aquest missatge. *</span>
+            </label>
+            @if (errorFor('privacy_accepted'); as e) { <span class="error">{{ e }}</span> }
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn" [disabled]="submitting()">
+          {{ submitting() ? 'Enviant…' : 'Envia el missatge' }}
+        </button>
+      </form>
+    }
+  </section>
 </div>

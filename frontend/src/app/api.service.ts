@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, InjectionToken, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { Observable, catchError, map, of } from 'rxjs';
-import { AdminAppointment, AppointmentCreated, AppointmentRequest, AppointmentStatus, Availability, Customer, CustomerDetail, Quote, QuoteInput, QuoteStatus, Service } from './models';
+import {
+  AdminAppointment, AdminContactMessage, AppointmentCreated, AppointmentRequest, AppointmentStatus, Availability,
+  ContactMessageRequest, ContactStatus, Customer, CustomerDetail, NewCustomerRequest, Quote, QuoteInput, QuoteStatus,
+  Service, StaffAppointmentRequest,
+} from './models';
 import { SERVICES_FALLBACK } from './services-fallback';
 
 /**
@@ -103,4 +107,45 @@ export class ApiService {
   deleteQuote(id: number): Observable<void> {
     return this.http.delete(`${this.base}/admin/quotes/${id}`).pipe(map(() => undefined));
   }
+
+  /** Formulari de contacte públic. */
+  createContactMessage(body: ContactMessageRequest): Observable<void> {
+    return this.http.post(`${this.base}/contact-messages`, body).pipe(map(() => undefined));
+  }
+
+  /** Formularis de contacte rebuts (personal del taller), amb el nombre dels que encara són nous. */
+  getContactMessages(status = ''): Observable<{ messages: AdminContactMessage[]; newCount: number }> {
+    const params: Record<string, string> = {};
+    if (status) params['status'] = status;
+    return this.http
+      .get<{ data: AdminContactMessage[]; new_count: number }>(`${this.base}/admin/contact-messages`, { params })
+      .pipe(map((r) => ({ messages: r.data, newCount: r.new_count })));
+  }
+
+  setContactMessageStatus(id: number, status: ContactStatus): Observable<AdminContactMessage> {
+    return this.http
+      .patch<{ data: AdminContactMessage }>(`${this.base}/admin/contact-messages/${id}`, { status })
+      .pipe(map((r) => r.data));
+  }
+
+  /** Esborrar un formulari (només l'administrador). */
+  deleteContactMessage(id: number): Observable<void> {
+    return this.http.delete(`${this.base}/admin/contact-messages/${id}`).pipe(map(() => undefined));
+  }
+
+  /** Franges d'un dia amb l'antelació del personal (sense els 12 dies de marge del públic). */
+  getStaffAvailability(date: string, serviceId: number): Observable<Availability> {
+    return this.http.get<Availability>(`${this.base}/admin/availability`, { params: { date, service_id: serviceId } });
+  }
+
+  /** El personal crea una cita per a un client existent o nou. */
+  createStaffAppointment(body: StaffAppointmentRequest): Observable<AdminAppointment> {
+    return this.http.post<{ data: AdminAppointment }>(`${this.base}/admin/appointments`, body).pipe(map((r) => r.data));
+  }
+
+  /** Alta d'un client (amb un vehicle opcional). */
+  createCustomer(body: NewCustomerRequest): Observable<Customer> {
+    return this.http.post<{ data: Customer }>(`${this.base}/admin/customers`, body).pipe(map((r) => r.data));
+  }
 }
+

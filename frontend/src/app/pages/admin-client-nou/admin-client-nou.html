@@ -1,0 +1,85 @@
+<div class="container">
+  <h1>Nou client</h1>
+
+  <app-admin-nav current="clients" />
+
+  @if (created(); as c) {
+    <div class="alert alert-ok" role="status">
+      <h2>Client creat</h2>
+      <p>{{ c.name }} ({{ c.email }})@if (c.vehicles.length) { · {{ c.vehicles[0].plate }} }.</p>
+    </div>
+    <p class="actions">
+      <a class="btn" routerLink="/admin/cites/nova" [queryParams]="{ client: c.id }">Crea una cita per a aquest client</a>
+      <a class="btn btn-secondary" routerLink="/admin/pressupostos/nou" [queryParams]="{ client: c.id }">Nou pressupost</a>
+      <button type="button" class="btn btn-secondary" (click)="another()">Crea'n un altre</button>
+      <a class="btn btn-secondary" routerLink="/admin/clients">Torna als clients</a>
+    </p>
+  } @else {
+    <p>Els camps amb * són obligatoris.</p>
+
+    @if (errors().length) {
+      <div class="alert alert-error" role="alert">
+        <p><strong>Cal corregir:</strong></p>
+        <ul>
+          @for (e of errors(); track $index) { <li>{{ e }}</li> }
+        </ul>
+      </div>
+    }
+
+    <form (ngSubmit)="save()" class="card" novalidate>
+      <fieldset class="block">
+        <legend>Dades del client</legend>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="n-name">Nom i cognoms *</label>
+            <input id="n-name" name="name" type="text" [(ngModel)]="name" autocomplete="off" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="n-email">Correu electrònic *</label>
+            <input id="n-email" name="email" type="email" [(ngModel)]="email" autocomplete="off" maxlength="190">
+          </div>
+          <div class="field">
+            <label for="n-phone">Telèfon *</label>
+            <input id="n-phone" name="phone" type="tel" [(ngModel)]="phone" autocomplete="off">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="block">
+        <legend>Vehicle</legend>
+        <div class="field check">
+          <label>
+            <input type="checkbox" name="withVehicle" [(ngModel)]="withVehicle">
+            <span>Afegeix-ne el vehicle ara</span>
+          </label>
+        </div>
+
+        @if (withVehicle) {
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="n-type">Tipus *</label>
+              <select id="n-type" name="vtype" [(ngModel)]="vehicle.type">
+                <option value="cotxe">Cotxe</option>
+                <option value="moto">Moto</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="n-plate">Matrícula *</label>
+              <input id="n-plate" name="plate" type="text" [(ngModel)]="vehicle.plate" autocomplete="off" maxlength="12">
+            </div>
+            <div class="field">
+              <label for="n-model">Marca i model</label>
+              <input id="n-model" name="model" type="text" [(ngModel)]="vehicle.model" autocomplete="off" maxlength="120">
+              <span class="hint">Opcional. Per exemple: Yamaha MT-07.</span>
+            </div>
+          </div>
+        }
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Desant…' : 'Crea el client' }}</button>
+        <a class="btn btn-secondary" routerLink="/admin/clients">Cancel·la</a>
+      </div>
+    </form>
+  }
+</div>

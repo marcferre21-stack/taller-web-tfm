@@ -26,14 +26,7 @@ class AppointmentController extends Controller
         // La comprovació i la creació van dins d'una transacció amb bloqueig,
         // perquè dues persones no puguin reservar la mateixa franja alhora.
         $appointment = DB::transaction(function () use ($data, $date, $availability) {
-            $taken = Appointment::query()
-                ->whereDate('date', $date->toDateString())
-                ->where('time', $data['time'])
-                ->where('status', '!=', Appointment::STATUS_CANCELLED)
-                ->lockForUpdate()
-                ->count();
-
-            if ($taken >= (int) config('taller.capacity_per_slot')) {
+            if ($availability->isSlotFull($date, $data['time'], lock: true)) {
                 throw ValidationException::withMessages([
                     'time' => 'Aquesta franja ja no està disponible. Tria una altra hora.',
                 ]);
@@ -52,7 +45,7 @@ class AppointmentController extends Controller
             $vehicle = Vehicle::updateOrCreate(['plate' => Str::upper(trim($data['plate']))], $vehicleData);
 
             return Appointment::create([
-                'reference' => $this->newReference(),
+                'reference' => Appointment::newReference(),
                 'service_id' => $data['service_id'],
                 'customer_id' => $customer->id,
                 'vehicle_id' => $vehicle->id,
@@ -75,14 +68,5 @@ class AppointmentController extends Controller
                 'status' => $appointment->status,
             ],
         ], 201);
-    }
-
-    private function newReference(): string
-    {
-        do {
-            $reference = 'C-' . Str::upper(Str::random(8));
-        } while (Appointment::where('reference', $reference)->exists());
-
-        return $reference;
     }
 }

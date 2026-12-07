@@ -1,0 +1,13 @@
+.contact-form { max-width: 42rem; margin-top: 2rem; }
+
+fieldset {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  padding: 1rem 1.25rem;
+  margin: 0 0 1.25rem;
+}
+legend { font-weight: 700; color: var(--c-primary); padding-inline: .4rem; }
+
+.checkbox label { font-weight: 400; display: flex; gap: .6rem; align-items: flex-start; }
+.checkbox input { margin-top: .35rem; width: 1.2rem; height: 1.2rem; }

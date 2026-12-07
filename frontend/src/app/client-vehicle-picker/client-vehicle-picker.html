@@ -1,0 +1,94 @@
+<fieldset class="picker">
+  <legend>Client</legend>
+
+  <div class="choice">
+    <label><input type="radio" [name]="idPrefix() + '-cmode'" [checked]="customerMode() === 'existing'" (change)="setCustomerMode('existing')"> Client existent</label>
+    <label><input type="radio" [name]="idPrefix() + '-cmode'" [checked]="customerMode() === 'new'" (change)="setCustomerMode('new')"> Client nou</label>
+  </div>
+
+  @if (customerMode() === 'existing') {
+    <div class="field">
+      <label [for]="idPrefix() + '-client'">Client *</label>
+      <select [id]="idPrefix() + '-client'" [ngModel]="customerId()" (ngModelChange)="onCustomerChange($event)"
+              [attr.aria-invalid]="!!err('customer')" [attr.aria-describedby]="err('customer') ? idPrefix() + '-client-err' : null">
+        <option [ngValue]="null">— Tria un client —</option>
+        @for (c of customers(); track c.id) {
+          <option [ngValue]="c.id">{{ c.name }} ({{ c.email }})</option>
+        }
+      </select>
+      @if (err('customer'); as e) { <span class="error" [id]="idPrefix() + '-client-err'">{{ e }}</span> }
+    </div>
+  } @else {
+    <div class="grid grid-2">
+      <div class="field">
+        <label [for]="idPrefix() + '-nc-name'">Nom i cognoms *</label>
+        <input [id]="idPrefix() + '-nc-name'" type="text" [(ngModel)]="nc.name" autocomplete="off" maxlength="120"
+               [attr.aria-invalid]="!!err('name')" [attr.aria-describedby]="err('name') ? idPrefix() + '-nc-name-err' : null">
+        @if (err('name'); as e) { <span class="error" [id]="idPrefix() + '-nc-name-err'">{{ e }}</span> }
+      </div>
+      <div class="field">
+        <label [for]="idPrefix() + '-nc-email'">Correu electrònic *</label>
+        <input [id]="idPrefix() + '-nc-email'" type="email" [(ngModel)]="nc.email" autocomplete="off" maxlength="190"
+               [attr.aria-invalid]="!!err('email')" [attr.aria-describedby]="err('email') ? idPrefix() + '-nc-email-err' : null">
+        @if (err('email'); as e) { <span class="error" [id]="idPrefix() + '-nc-email-err'">{{ e }}</span> }
+      </div>
+      <div class="field">
+        <label [for]="idPrefix() + '-nc-phone'">Telèfon *</label>
+        <input [id]="idPrefix() + '-nc-phone'" type="tel" [(ngModel)]="nc.phone" autocomplete="off"
+               [attr.aria-invalid]="!!err('phone')" [attr.aria-describedby]="err('phone') ? idPrefix() + '-nc-phone-err' : null">
+        @if (err('phone'); as e) { <span class="error" [id]="idPrefix() + '-nc-phone-err'">{{ e }}</span> }
+      </div>
+    </div>
+  }
+</fieldset>
+
+<fieldset class="picker">
+  <legend>Vehicle</legend>
+
+  @if (customerMode() === 'existing' && vehicles().length > 0) {
+    <div class="choice">
+      <label><input type="radio" [name]="idPrefix() + '-vmode'" [checked]="vehicleMode() === 'existing'" (change)="setVehicleMode('existing')"> Vehicle existent</label>
+      <label><input type="radio" [name]="idPrefix() + '-vmode'" [checked]="vehicleMode() === 'new'" (change)="setVehicleMode('new')"> Vehicle nou</label>
+    </div>
+  } @else if (customerMode() === 'new') {
+    <p class="hint">Com que el client és nou, cal indicar-ne el vehicle.</p>
+  } @else if (customerId()) {
+    <p class="hint">Aquest client encara no té cap vehicle registrat: indica'n un de nou.</p>
+  }
+
+  @if (vehicleMode() === 'existing') {
+    <div class="field">
+      <label [for]="idPrefix() + '-vehicle'">Vehicle *</label>
+      <select [id]="idPrefix() + '-vehicle'" [ngModel]="vehicleId()" (ngModelChange)="vehicleId.set($event)"
+              [disabled]="!customerId()" [attr.aria-invalid]="!!err('vehicle')"
+              [attr.aria-describedby]="err('vehicle') ? idPrefix() + '-vehicle-err' : null">
+        <option [ngValue]="null">— Tria un vehicle —</option>
+        @for (v of vehicles(); track v.id) {
+          <option [ngValue]="v.id">{{ v.plate }} · {{ v.type === 'moto' ? 'Moto' : 'Cotxe' }}@if (v.model) { · {{ v.model }} }</option>
+        }
+      </select>
+      @if (err('vehicle'); as e) { <span class="error" [id]="idPrefix() + '-vehicle-err'">{{ e }}</span> }
+    </div>
+  } @else {
+    <div class="grid grid-2">
+      <div class="field">
+        <label [for]="idPrefix() + '-nv-type'">Tipus *</label>
+        <select [id]="idPrefix() + '-nv-type'" [(ngModel)]="nv.type">
+          <option value="cotxe">Cotxe</option>
+          <option value="moto">Moto</option>
+        </select>
+      </div>
+      <div class="field">
+        <label [for]="idPrefix() + '-nv-plate'">Matrícula *</label>
+        <input [id]="idPrefix() + '-nv-plate'" type="text" [(ngModel)]="nv.plate" autocomplete="off" maxlength="12"
+               [attr.aria-invalid]="!!err('plate')" [attr.aria-describedby]="err('plate') ? idPrefix() + '-nv-plate-err' : null">
+        @if (err('plate'); as e) { <span class="error" [id]="idPrefix() + '-nv-plate-err'">{{ e }}</span> }
+      </div>
+      <div class="field">
+        <label [for]="idPrefix() + '-nv-model'">Marca i model</label>
+        <input [id]="idPrefix() + '-nv-model'" type="text" [(ngModel)]="nv.model" autocomplete="off" maxlength="120">
+        <span class="hint">Opcional. Per exemple: Seat Ibiza.</span>
+      </div>
+    </div>
+  }
+</fieldset>

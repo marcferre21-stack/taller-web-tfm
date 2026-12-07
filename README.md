@@ -74,14 +74,15 @@ La guia completa (prova local, servidor Linux, domini amb HTTPS, actualitzacions
 | Mètode i ruta | Accés |
 |---|---|
 | `GET /api/services` · `GET /api/availability?date=AAAA-MM-DD&service_id=N` | Públic |
-| `POST /api/appointments` (límit de 10 per minut) | Públic |
+| `POST /api/appointments` (límit de 10 per minut) · `POST /api/contact-messages` (límit de 5 per minut) | Públic |
 | `POST /api/login` (límit de 5 per minut) · `GET /api/me` · `POST /api/logout` | Públic · sessió |
-| `GET /api/admin/appointments` · `PATCH /api/admin/appointments/{id}` | Personal |
-| `GET /api/admin/customers` · `GET /api/admin/customers/{id}` | Personal |
+| `GET /api/admin/availability` · `GET` i `POST /api/admin/appointments` · `PATCH /api/admin/appointments/{id}` | Personal |
+| `GET` i `POST /api/admin/customers` · `GET /api/admin/customers/{id}` | Personal |
 | `GET /api/admin/quotes` · `POST /api/admin/quotes` · `GET`, `PUT`, `PATCH` (estat) i `DELETE /api/admin/quotes/{id}` | Personal |
-| `DELETE /api/admin/customers/{id}` | Administrador |
+| `GET /api/admin/contact-messages` · `PATCH /api/admin/contact-messages/{id}` (estat) | Personal |
+| `DELETE /api/admin/customers/{id}` · `DELETE /api/admin/contact-messages/{id}` | Administrador |
 
-Tot el que és `/api/admin/*` exigeix un token. Les regles de reserva (horari, franges de 30 minuts, antelació d'1 a 60 dies) es canvien a `backend/config/taller.php`.
+Tot el que és `/api/admin/*` exigeix un token. Les regles de reserva (horari, franges de 30 minuts, antelació de 12 dies naturals fins a 60 dies per al públic, i des d'avui per al personal) es canvien a `backend/config/taller.php`. Les cites, els clients i els pressupostos que crea el personal accepten un client i un vehicle existents (`customer_id`, `vehicle_id`) o nous (`new_customer`, `new_vehicle`).
 
 ## Notes
 

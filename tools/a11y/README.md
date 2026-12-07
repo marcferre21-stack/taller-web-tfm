@@ -2,7 +2,7 @@
 
 Obre cada vista de la beta amb Chrome sense capcalera a 1280, 768 i 390 px, hi passa axe-core
 (etiquetes WCAG 2.0, 2.1 i 2.2 de nivell A i AA, i bones practiques) i desa el resultat a `resultats/`.
-No envia res al servidor: el formulari de cita s'omple pero no es desa mai.
+No envia res al servidor: els formularis de cita i de contacte s'omplen pero no es desen mai.
 
 ```powershell
 npm install

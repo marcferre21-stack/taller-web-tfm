@@ -10,7 +10,6 @@ use App\Models\Customer;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Vehicle;
-use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -30,10 +29,7 @@ class MailNotificationsTest extends TestCase
 
     private function book(): \Illuminate\Testing\TestResponse
     {
-        $date = CarbonImmutable::tomorrow();
-        while ($date->isWeekend()) {
-            $date = $date->addDay();
-        }
+        $date = $this->firstBookableDay();
 
         return $this->postJson('/api/appointments', [
             'service_id' => $this->service()->id, 'vehicle_type' => 'cotxe', 'plate' => '1234 ABC',

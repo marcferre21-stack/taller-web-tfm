@@ -1,0 +1,12 @@
+fieldset.picker {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin: 0 0 1.25rem;
+  legend { font-weight: 700; color: var(--c-primary); padding-inline: .4rem; }
+}
+.choice {
+  display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-bottom: 1rem;
+  label { font-weight: 400; min-height: 44px; display: inline-flex; align-items: center; gap: .5rem; }
+}
+.hint { color: var(--c-muted); font-size: .9rem; margin: 0 0 1rem; }

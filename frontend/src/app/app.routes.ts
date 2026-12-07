@@ -39,6 +39,24 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/admin-cites/admin-cites').then((m) => m.AdminCites),
   },
   {
+    path: 'admin/cites/nova',
+    title: 'Nova cita · Administració',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-cita-nova/admin-cita-nova').then((m) => m.AdminCitaNova),
+  },
+  {
+    path: 'admin/clients/nou',
+    title: 'Nou client · Administració',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-client-nou/admin-client-nou').then((m) => m.AdminClientNou),
+  },
+  {
+    path: 'admin/formularis',
+    title: 'Formularis · Administració',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin-formularis/admin-formularis').then((m) => m.AdminFormularis),
+  },
+  {
     path: 'admin/clients',
     title: 'Clients · Administració',
     canActivate: [adminGuard],

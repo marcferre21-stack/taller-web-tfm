@@ -9,6 +9,8 @@
 
   <app-admin-nav current="clients" />
 
+  <p><a class="btn" routerLink="/admin/clients/nou">Nou client</a></p>
+
   <form class="filters" (ngSubmit)="load()" role="search">
     <div class="field">
       <label for="f-q">Cerca per nom, correu, telèfon o matrícula</label>
@@ -66,7 +68,10 @@
           }
         </ul>
 
-        <p><a class="btn btn-secondary" routerLink="/admin/pressupostos/nou" [queryParams]="{ client: d.id }">Nou pressupost</a></p>
+        <p class="detail-actions">
+          <a class="btn btn-secondary" routerLink="/admin/cites/nova" [queryParams]="{ client: d.id }">Nova cita</a>
+          <a class="btn btn-secondary" routerLink="/admin/pressupostos/nou" [queryParams]="{ client: d.id }">Nou pressupost</a>
+        </p>
 
         <h3>Historial de cites</h3>
         <ul class="plain">

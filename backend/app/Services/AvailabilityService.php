@@ -11,10 +11,14 @@ use Carbon\CarbonImmutable;
  */
 class AvailabilityService
 {
-    public function isBookableDate(CarbonImmutable $date): bool
+    /**
+     * @param int|null $minDaysAhead Antelació mínima en dies; per defecte la del client públic
+     *                               (el personal del taller en pot passar una de menor).
+     */
+    public function isBookableDate(CarbonImmutable $date, ?int $minDaysAhead = null): bool
     {
         $today = CarbonImmutable::today();
-        $min = $today->addDays(config('taller.min_days_ahead'));
+        $min = $today->addDays($minDaysAhead ?? (int) config('taller.min_days_ahead'));
         $max = $today->addDays(config('taller.max_days_ahead'));
 
         return $date->betweenIncluded($min, $max)
@@ -55,9 +59,9 @@ class AvailabilityService
     }
 
     /** @return list<array{time:string, available:bool}> */
-    public function availability(CarbonImmutable $date): array
+    public function availability(CarbonImmutable $date, ?int $minDaysAhead = null): array
     {
-        if (! $this->isBookableDate($date)) {
+        if (! $this->isBookableDate($date, $minDaysAhead)) {
             return [];
         }
 
@@ -71,5 +75,23 @@ class AvailabilityService
             ],
             $this->slotTimes(),
         );
+    }
+
+    /**
+     * Indica si la franja ja no té places. Cal cridar-ho dins d'una transacció: amb $lock
+     * es bloquegen les cites d'aquella franja perquè dues reserves simultànies no hi cabin.
+     */
+    public function isSlotFull(CarbonImmutable $date, string $time, bool $lock = false): bool
+    {
+        $query = Appointment::query()
+            ->whereDate('date', $date->toDateString())
+            ->where('time', $time)
+            ->where('status', '!=', Appointment::STATUS_CANCELLED);
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        return $query->count() >= (int) config('taller.capacity_per_slot');
     }
 }

@@ -136,11 +136,78 @@ export interface Quote {
   total: number;
 }
 
-export interface QuoteInput {
-  customer_id: number;
-  vehicle_id: number;
+export interface QuoteInput extends ClientVehicleSelection {
   valid_until: string | null;
   tax_rate: number;
   notes: string | null;
   lines: QuoteLine[];
+}
+
+/** Dades d'un client nou (es crea en el mateix moment que la cita o el pressupost). */
+export interface NewCustomer {
+  name: string;
+  email: string;
+  phone: string;
+}
+
+/** Dades d'un vehicle nou. */
+export interface NewVehicle {
+  type: VehicleType;
+  plate: string;
+  model: string | null;
+}
+
+/**
+ * Client i vehicle d'una cita o pressupost: cadascun és un d'existent (customer_id / vehicle_id)
+ * o un de nou (new_customer / new_vehicle); mai les dues coses alhora.
+ */
+export interface ClientVehicleSelection {
+  customer_id?: number;
+  new_customer?: NewCustomer;
+  vehicle_id?: number;
+  new_vehicle?: NewVehicle;
+}
+
+/** Cita creada pel personal del taller. */
+export interface StaffAppointmentRequest extends ClientVehicleSelection {
+  service_id: number;
+  date: string;
+  time: string;
+  status: 'pending' | 'confirmed';
+  notes: string | null;
+  notify_customer: boolean;
+}
+
+/** Alta d'un client des del panell (amb un primer vehicle opcional). */
+export interface NewCustomerRequest extends NewCustomer {
+  vehicle?: NewVehicle;
+}
+
+export type ContactTopic = 'cita' | 'pressupost' | 'consulta' | 'reclamacio' | 'altres';
+export type ContactStatus = 'new' | 'read' | 'done';
+
+/** Formulari de contacte públic. */
+export interface ContactMessageRequest {
+  name: string;
+  email: string;
+  phone: string | null;
+  topic: ContactTopic;
+  message: string;
+  extra: string | null;
+  privacy_accepted: boolean;
+}
+
+/** Formulari de contacte tal com el veu el personal al panell. */
+export interface AdminContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  topic: ContactTopic;
+  topic_label: string;
+  message: string;
+  extra: string | null;
+  status: ContactStatus;
+  received_at: string;
+  handled_by: string | null;
 }

@@ -1,0 +1,106 @@
+<div class="container">
+  <h1>Nova cita</h1>
+
+  <app-admin-nav current="cites" />
+
+  @if (created(); as a) {
+    <div class="alert alert-ok" role="status">
+      <h2>Cita creada</h2>
+      <p>Codi <strong>{{ a.reference }}</strong>: {{ dateCa(a.date) }} a les {{ a.time }}, {{ a.name }} ({{ a.plate }}).</p>
+    </div>
+    <p class="actions">
+      <a class="btn" routerLink="/admin">Torna a les cites</a>
+      <button type="button" class="btn btn-secondary" (click)="another()">Crea'n una altra</button>
+    </p>
+  } @else {
+    <p>Per a cites que arriben per telèfon o en persona. Els camps amb * són obligatoris.</p>
+
+    @if (errors().length) {
+      <div class="alert alert-error" role="alert">
+        <p><strong>Cal corregir:</strong></p>
+        <ul>
+          @for (e of errors(); track $index) { <li>{{ e }}</li> }
+        </ul>
+      </div>
+    }
+
+    @if (customers() === null) {
+      <p role="status">Carregant…</p>
+    } @else {
+      <form (ngSubmit)="save()" class="card" novalidate>
+        <app-client-vehicle-picker idPrefix="c" [customers]="customers()!" [initialCustomerId]="initialCustomerId()" />
+
+        <fieldset class="block">
+          <legend>Servei, dia i hora</legend>
+
+          <div class="field">
+            <label for="c-service">Servei *</label>
+            <select id="c-service" name="service" [(ngModel)]="serviceId" (ngModelChange)="loadSlots()">
+              <option [ngValue]="0">— Tria un servei —</option>
+              @for (s of services(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="c-date">Data *</label>
+            <input id="c-date" type="date" name="date" [(ngModel)]="date" (ngModelChange)="loadSlots()"
+                   [min]="minDate" [max]="maxDate" aria-describedby="c-date-hint">
+            <span id="c-date-hint" class="hint">El taller obre de dilluns a divendres. El personal pot reservar des d'avui, sense els 12 dies d'antelació que s'exigeixen al públic.</span>
+          </div>
+
+          @if (loadingSlots()) {
+            <p role="status">Consultant les hores disponibles…</p>
+          } @else if (slots() !== null) {
+            @if (availableSlots().length === 0) {
+              <p role="status">No hi ha hores disponibles aquest dia (tancat o ple). Prova amb un altre dia.</p>
+            } @else {
+              <div class="field">
+                <span id="c-time-label" class="label">Hora *</span>
+                <div role="radiogroup" aria-labelledby="c-time-label" class="slots">
+                  @for (s of availableSlots(); track s.time) {
+                    <label class="slot" [class.selected]="time === s.time">
+                      <input type="radio" name="slot" class="visually-hidden" [value]="s.time" [(ngModel)]="time">
+                      {{ s.time }}
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+          } @else {
+            <p class="hint">Tria un servei i una data per veure les hores lliures.</p>
+          }
+        </fieldset>
+
+        <fieldset class="block">
+          <legend>Detalls</legend>
+
+          <div class="field">
+            <label for="c-status">Estat inicial</label>
+            <select id="c-status" name="status" [(ngModel)]="status">
+              <option value="confirmed">Confirmada</option>
+              <option value="pending">Pendent de confirmar</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="c-notes">Observacions</label>
+            <textarea id="c-notes" name="notes" rows="3" maxlength="1000" [(ngModel)]="notes"></textarea>
+            <span class="hint">Opcional. Què li passa al vehicle, a quina hora truca…</span>
+          </div>
+
+          <div class="field check">
+            <label>
+              <input type="checkbox" name="notify" [(ngModel)]="notify">
+              <span>Avisa el client per correu electrònic</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Desant…' : 'Crea la cita' }}</button>
+          <a class="btn btn-secondary" routerLink="/admin">Cancel·la</a>
+        </div>
+      </form>
+    }
+  }
+</div>

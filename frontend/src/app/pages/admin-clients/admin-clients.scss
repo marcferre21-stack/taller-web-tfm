@@ -18,3 +18,4 @@
 .badge[data-status='cancelled'] { background: #f9d6da; color: #7f1d1d; }
 .badge[data-status='done'] { background: #dbe4f0; color: #0b2a4a; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

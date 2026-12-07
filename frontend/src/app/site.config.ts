@@ -13,3 +13,15 @@ export const SITE = {
     { days: 'Dissabte i diumenge', time: 'Tancat' },
   ],
 } as const;
+
+/**
+ * Regles de reserva que el calendari públic ha de reflectir. El backend les valida igualment
+ * (backend/config/taller.php): si es canvien, cal canviar-les als dos llocs.
+ * 12 dies naturals d'antelació: els 12 dies següents a avui queden bloquejats i
+ * la primera data reservable és la del dia 13.
+ */
+export const BOOKING = {
+  blockedDaysAhead: 12,
+  minDaysAhead: 13,
+  maxDaysAhead: 60,
+} as const;

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AdminNav } from '../../admin-nav';
 import { ApiService } from '../../api.service';
 import { AuthService } from '../../auth.service';
@@ -9,7 +9,7 @@ import { AdminAppointment, AppointmentStatus } from '../../models';
 
 @Component({
   selector: 'app-admin-cites',
-  imports: [FormsModule, AdminNav],
+  imports: [FormsModule, AdminNav, RouterLink],
   templateUrl: './admin-cites.html',
   styleUrl: './admin-cites.scss',
 })

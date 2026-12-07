@@ -5,6 +5,9 @@
  * Es canvien aquí, sense tocar el codi de l'aplicació.
  */
 return [
+    // Fus horari del taller: serveix per saber si una hora d'avui ja ha passat.
+    'timezone' => 'Europe/Madrid',
+
     // Dies de la setmana en què el taller obre (0 = diumenge ... 6 = dissabte).
     'working_days' => [1, 2, 3, 4, 5],
 
@@ -19,9 +22,13 @@ return [
     // Cites simultànies per franja (un sol lloc de treball de moment).
     'capacity_per_slot' => 1,
 
-    // Antelació mínima i màxima per reservar, en dies.
-    'min_days_ahead' => 1,
+    // Antelació mínima i màxima per reservar, en dies, per a les cites que demana el client al web.
+    // 13 = 12 dies naturals d'antelació: els 12 dies següents a avui no es poden reservar.
+    'min_days_ahead' => 13,
     'max_days_ahead' => 60,
+
+    // El personal del taller pot crear cites amb menys antelació (0 = des d'avui mateix).
+    'staff_min_days_ahead' => 0,
 
     // Dades del negoci que apareixen als correus (valors fictícies fins que hi hagi les reals).
     'business' => [

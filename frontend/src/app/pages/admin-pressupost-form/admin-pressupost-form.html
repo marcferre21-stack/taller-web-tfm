@@ -16,25 +16,10 @@
     <p role="status">Carregant…</p>
   } @else {
     <form (ngSubmit)="save()" class="card" novalidate>
+      <app-client-vehicle-picker idPrefix="q" [customers]="customers()!"
+                                 [initialCustomerId]="initialCustomerId()" [initialVehicleId]="initialVehicleId()" />
+
       <div class="grid grid-2">
-        <div class="field">
-          <label for="q-client">Client</label>
-          <select id="q-client" name="customer" [(ngModel)]="customerId" (ngModelChange)="onCustomerChange()" required>
-            <option [ngValue]="null">— Tria un client —</option>
-            @for (c of customers(); track c.id) {
-              <option [ngValue]="c.id">{{ c.name }} ({{ c.email }})</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label for="q-vehicle">Vehicle</label>
-          <select id="q-vehicle" name="vehicle" [(ngModel)]="vehicleId" required [disabled]="!customerId">
-            <option [ngValue]="null">— Tria un vehicle —</option>
-            @for (v of vehicles(); track v.id) {
-              <option [ngValue]="v.id">{{ v.plate }} · {{ v.type === 'moto' ? 'Moto' : 'Cotxe' }}@if (v.model) { · {{ v.model }} }</option>
-            }
-          </select>
-        </div>
         <div class="field">
           <label for="q-valid">Vàlid fins al</label>
           <input id="q-valid" type="date" name="valid_until" [(ngModel)]="validUntil" aria-describedby="q-valid-hint">

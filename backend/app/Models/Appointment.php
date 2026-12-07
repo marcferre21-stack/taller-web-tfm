@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Appointment extends Model
 {
@@ -23,6 +24,16 @@ class Appointment extends Model
             'date' => 'date:Y-m-d',
             'privacy_accepted_at' => 'datetime',
         ];
+    }
+
+    /** Codi de cita que veu el client: C- i 8 caràcters, únic. */
+    public static function newReference(): string
+    {
+        do {
+            $reference = 'C-' . Str::upper(Str::random(8));
+        } while (static::where('reference', $reference)->exists());
+
+        return $reference;
     }
 
     public function service(): BelongsTo
