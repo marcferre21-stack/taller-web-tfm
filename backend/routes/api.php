@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\AdminAppointmentController;
 use App\Http\Controllers\Api\AdminContactMessageController;
 use App\Http\Controllers\Api\AdminCustomerController;
 use App\Http\Controllers\Api\AdminQuoteController;
+use App\Http\Controllers\Api\AdminServiceController;
+use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AvailabilityController;
@@ -59,5 +61,18 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware(EnsureAdmin::class);
         Route::delete('/contact-messages/{contactMessage}', [AdminContactMessageController::class, 'destroy'])
             ->middleware(EnsureAdmin::class);
+
+        // Catàleg de serveis i comptes del personal: només l'administrador.
+        Route::middleware(EnsureAdmin::class)->group(function () {
+            Route::get('/services', [AdminServiceController::class, 'index']);
+            Route::post('/services', [AdminServiceController::class, 'store']);
+            Route::put('/services/{service}', [AdminServiceController::class, 'update']);
+            Route::delete('/services/{service}', [AdminServiceController::class, 'destroy']);
+
+            Route::get('/users', [AdminUserController::class, 'index']);
+            Route::post('/users', [AdminUserController::class, 'store']);
+            Route::put('/users/{user}', [AdminUserController::class, 'update']);
+            Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
+        });
     });
 });

@@ -211,3 +211,39 @@ export interface AdminContactMessage {
   received_at: string;
   handled_by: string | null;
 }
+
+/** Servei del catàleg tal com el veu l'administrador (també els inactius). */
+export interface AdminService extends Service {
+  active: boolean;
+  appointments_count: number;
+}
+
+/** Dades d'un servei que s'envien en crear-lo o editar-lo. */
+export interface ServiceInput {
+  name: string;
+  description: string;
+  duration_minutes: number;
+  vehicle_types: VehicleType[];
+  active: boolean;
+}
+
+export type StaffRole = 'admin' | 'mecanic';
+
+/** Compte del personal tal com el veu l'administrador (mai inclou la contrasenya). */
+export interface StaffUser {
+  id: number;
+  name: string;
+  email: string;
+  role: StaffRole;
+  created_at: string | null;
+  /** És el compte amb què s'ha iniciat la sessió. */
+  is_current: boolean;
+}
+
+/** Dades d'un compte; en editar, la contrasenya només s'envia si es vol canviar. */
+export interface StaffUserInput {
+  name: string;
+  email: string;
+  role: StaffRole;
+  password?: string;
+}

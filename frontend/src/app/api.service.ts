@@ -3,9 +3,9 @@ import { Injectable, InjectionToken, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { Observable, catchError, map, of } from 'rxjs';
 import {
-  AdminAppointment, AdminContactMessage, AppointmentCreated, AppointmentRequest, AppointmentStatus, Availability,
-  ContactMessageRequest, ContactStatus, Customer, CustomerDetail, NewCustomerRequest, Quote, QuoteInput, QuoteStatus,
-  Service, StaffAppointmentRequest,
+  AdminAppointment, AdminContactMessage, AdminService, AppointmentCreated, AppointmentRequest, AppointmentStatus,
+  Availability, ContactMessageRequest, ContactStatus, Customer, CustomerDetail, NewCustomerRequest, Quote, QuoteInput,
+  QuoteStatus, Service, ServiceInput, StaffAppointmentRequest, StaffUser, StaffUserInput,
 } from './models';
 import { SERVICES_FALLBACK } from './services-fallback';
 
@@ -147,5 +147,39 @@ export class ApiService {
   createCustomer(body: NewCustomerRequest): Observable<Customer> {
     return this.http.post<{ data: Customer }>(`${this.base}/admin/customers`, body).pipe(map((r) => r.data));
   }
-}
 
+  /** Catàleg de serveis (només l'administrador): tots els serveis, també els inactius. */
+  getAdminServices(): Observable<AdminService[]> {
+    return this.http.get<{ data: AdminService[] }>(`${this.base}/admin/services`).pipe(map((r) => r.data));
+  }
+
+  createService(body: ServiceInput): Observable<AdminService> {
+    return this.http.post<{ data: AdminService }>(`${this.base}/admin/services`, body).pipe(map((r) => r.data));
+  }
+
+  updateService(id: number, body: ServiceInput): Observable<AdminService> {
+    return this.http.put<{ data: AdminService }>(`${this.base}/admin/services/${id}`, body).pipe(map((r) => r.data));
+  }
+
+  /** Només si el servei no té cap cita; si en té, el servidor respon 409 i s'ha de desactivar. */
+  deleteService(id: number): Observable<void> {
+    return this.http.delete(`${this.base}/admin/services/${id}`).pipe(map(() => undefined));
+  }
+
+  /** Comptes del personal (només l'administrador). */
+  getStaffUsers(): Observable<StaffUser[]> {
+    return this.http.get<{ data: StaffUser[] }>(`${this.base}/admin/users`).pipe(map((r) => r.data));
+  }
+
+  createStaffUser(body: StaffUserInput & { password: string }): Observable<StaffUser> {
+    return this.http.post<{ data: StaffUser }>(`${this.base}/admin/users`, body).pipe(map((r) => r.data));
+  }
+
+  updateStaffUser(id: number, body: StaffUserInput): Observable<StaffUser> {
+    return this.http.put<{ data: StaffUser }>(`${this.base}/admin/users/${id}`, body).pipe(map((r) => r.data));
+  }
+
+  deleteStaffUser(id: number): Observable<void> {
+    return this.http.delete(`${this.base}/admin/users/${id}`).pipe(map(() => undefined));
+  }
+}

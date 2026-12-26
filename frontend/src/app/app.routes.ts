@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard } from './admin.guard';
+import { adminGuard, adminOnlyGuard } from './admin.guard';
 
 export const routes: Routes = [
   {
@@ -55,6 +55,18 @@ export const routes: Routes = [
     title: 'Formularis · Administració',
     canActivate: [adminGuard],
     loadComponent: () => import('./pages/admin-formularis/admin-formularis').then((m) => m.AdminFormularis),
+  },
+  {
+    path: 'admin/serveis',
+    title: 'Serveis · Administració',
+    canActivate: [adminOnlyGuard],
+    loadComponent: () => import('./pages/admin-serveis/admin-serveis').then((m) => m.AdminServeis),
+  },
+  {
+    path: 'admin/comptes',
+    title: 'Comptes · Administració',
+    canActivate: [adminOnlyGuard],
+    loadComponent: () => import('./pages/admin-comptes/admin-comptes').then((m) => m.AdminComptes),
   },
   {
     path: 'admin/clients',

@@ -1,6 +1,6 @@
 # Backend: API REST del taller
 
-API en **Laravel 13** (PHP 8.3) per a la plataforma web del taller de cotxes i motos. Serveix la part pública (serveis, disponibilitat, cita prèvia i formulari de contacte) i el panell del personal (cites, clients, vehicles, pressupostos i formularis de contacte). L'autenticació del personal és amb tokens de **Laravel Sanctum**.
+API en **Laravel 13** (PHP 8.4 o superior) per a la plataforma web del taller de cotxes i motos. Serveix la part pública (serveis, disponibilitat, cita prèvia i formulari de contacte) i el panell del personal (cites, clients, vehicles, pressupostos, formularis de contacte i, per a l'administrador, el catàleg de serveis i els comptes). L'autenticació del personal és amb tokens de **Laravel Sanctum**.
 
 La posada en marxa completa (base de dades, frontend, comptes de prova, Docker i producció) és al [`README.md`](../README.md) de l'arrel del projecte i a [`DESPLEGAMENT.md`](../DESPLEGAMENT.md). Aquest fitxer només descriu el backend.
 
@@ -32,7 +32,8 @@ Es canvien a `config/taller.php`, sense tocar el codi:
 
 ## Accés i límits
 
-- Les rutes `/api/admin/*` exigeixen un token i un rol de personal. L'esborrat de clients i de formularis de contacte només el pot fer l'administrador.
+- Les rutes `/api/admin/*` exigeixen un token i un rol de personal. L'esborrat de clients i de formularis, el catàleg de serveis (`/api/admin/services`) i els comptes del personal (`/api/admin/users`) són només per a l'administrador.
+- Un servei amb cites no s'esborra, es desactiva. Un administrador no pot canviar-se el rol ni esborrar el seu compte, i en canviar la contrasenya d'un compte se'n tanquen les sessions obertes.
 - Límits de peticions per minut: 10 per a `POST /api/appointments`, 5 per a `POST /api/contact-messages` i 5 per a `POST /api/login`.
 - Les respostes d'error segueixen les convencions de Laravel: 401 sense sessió, 403 sense permís, 422 amb errors per camp i 429 per límit de peticions.
 - `Notifier` envia els correus dins d'un `try/catch`: si l'enviament falla, es deixa constància al registre i l'operació principal continua. A la beta `MAIL_MAILER=log`.
@@ -43,7 +44,7 @@ Es canvien a `config/taller.php`, sense tocar el codi:
 php artisan test
 ```
 
-Són 72 proves funcionals (cites, disponibilitat, contacte, accés, clients i vehicles, altes del personal, pressupostos, correus i seeder). S'executen amb SQLite en memòria (`phpunit.xml`), de manera que no toquen la base de dades de desenvolupament.
+Són 96 proves funcionals (cites, disponibilitat, contacte, accés, clients i vehicles, altes del personal, pressupostos, correus, seeder, catàleg de serveis i comptes del personal). S'executen amb SQLite en memòria (`phpunit.xml`), de manera que no toquen la base de dades de desenvolupament.
 
 ## Llista de rutes
 

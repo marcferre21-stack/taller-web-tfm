@@ -24,7 +24,7 @@ Treball final de màster · Màster Universitari en Desenvolupament de Llocs i A
 
 ## Requisits
 
-PHP 8.3 o superior, Composer, Node 22 o superior amb npm, i Docker amb Docker Compose. Els passos són els mateixos a Windows, Linux i macOS (a Linux i macOS, `cp` en lloc de `copy`).
+PHP 8.4 o superior (les dependències ho exigeixen), Composer, Node 22 o superior amb npm, i Docker amb Docker Compose. Els passos són els mateixos a Windows, Linux i macOS (a Linux i macOS, `cp` en lloc de `copy`).
 
 ## Posada en marxa en desenvolupament
 
@@ -58,7 +58,7 @@ En producció el seeder **no crea cap compte** si la contrasenya no ve de l'ento
 
 ## Proves
 
-A `backend/`: `php artisan test`. Són 72 proves funcionals (cites, disponibilitat, contacte, accés, clients i vehicles, altes del personal, pressupostos, correus i seeder) i s'executen amb SQLite en memòria, de manera que no toquen la base de dades de desenvolupament.
+A `backend/`: `php artisan test`. Són 96 proves funcionals (cites, disponibilitat, contacte, accés, clients i vehicles, altes del personal, pressupostos, correus, seeder, catàleg de serveis i comptes del personal) i s'executen amb SQLite en memòria, de manera que no toquen la base de dades de desenvolupament.
 
 ## Producció amb Docker
 
@@ -81,6 +81,8 @@ La guia completa (prova local, servidor Linux, domini amb HTTPS, actualitzacions
 | `GET /api/admin/quotes` · `POST /api/admin/quotes` · `GET`, `PUT`, `PATCH` (estat) i `DELETE /api/admin/quotes/{id}` | Personal |
 | `GET /api/admin/contact-messages` · `PATCH /api/admin/contact-messages/{id}` (estat) | Personal |
 | `DELETE /api/admin/customers/{id}` · `DELETE /api/admin/contact-messages/{id}` | Administrador |
+| `GET` i `POST /api/admin/services` · `PUT` i `DELETE /api/admin/services/{id}` (catàleg de serveis) | Administrador |
+| `GET` i `POST /api/admin/users` · `PUT` i `DELETE /api/admin/users/{id}` (comptes del personal) | Administrador |
 
 Tot el que és `/api/admin/*` exigeix un token. Les regles de reserva (horari, franges de 30 minuts, antelació de 12 dies naturals fins a 60 dies per al públic, i des d'avui per al personal) es canvien a `backend/config/taller.php`. Les cites, els clients i els pressupostos que crea el personal accepten un client i un vehicle existents (`customer_id`, `vehicle_id`) o nous (`new_customer`, `new_vehicle`).
 

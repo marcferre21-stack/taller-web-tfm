@@ -1,0 +1,108 @@
+<div class="container">
+  <div class="head">
+    <h1>Comptes</h1>
+    <p class="who">
+      {{ user()?.name }}
+      <button type="button" class="btn btn-secondary" (click)="logout()">Tanca la sessió</button>
+    </p>
+  </div>
+
+  <app-admin-nav current="comptes" />
+
+  <p>Persones que poden entrar al panell. L'administrador ho gestiona tot; el mecànic treballa amb cites, clients, pressupostos i formularis.</p>
+
+  @if (editing() === null) {
+    <p><button type="button" class="btn" (click)="openNew()">Nou compte</button></p>
+  }
+
+  <div role="status">
+    @if (info(); as m) { <p class="alert alert-ok">{{ m }}</p> }
+  </div>
+  @if (error(); as e) { <p class="alert alert-error" role="alert">{{ e }}</p> }
+
+  @if (editing(); as target) {
+    <section class="card form" aria-labelledby="comptes-form-titol">
+      <h2 id="comptes-form-titol" tabindex="-1">{{ target === 'new' ? 'Nou compte' : 'Edita el compte de ' + target.name }}</h2>
+      <p>Els camps amb * són obligatoris.</p>
+
+      @if (errors().length) {
+        <div class="alert alert-error" role="alert">
+          <p><strong>Cal corregir:</strong></p>
+          <ul>
+            @for (e of errors(); track $index) { <li>{{ e }}</li> }
+          </ul>
+        </div>
+      }
+
+      <form (ngSubmit)="save()" novalidate>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="c-name">Nom *</label>
+            <input id="c-name" name="name" type="text" [(ngModel)]="name" maxlength="120" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="c-email">Correu electrònic *</label>
+            <input id="c-email" name="email" type="email" [(ngModel)]="email" maxlength="190" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="c-role">Rol *</label>
+            <select id="c-role" name="role" [(ngModel)]="role" [disabled]="target !== 'new' && target.is_current" [attr.aria-describedby]="target !== 'new' && target.is_current ? 'c-role-hint' : null">
+              @for (o of roleOptions; track o[0]) {
+                <option [value]="o[0]">{{ o[1] }}</option>
+              }
+            </select>
+            @if (target !== 'new' && target.is_current) {
+              <span id="c-role-hint" class="hint">No pots canviar el teu propi rol.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="c-password">{{ target === 'new' ? 'Contrasenya *' : 'Contrasenya nova' }}</label>
+            <input id="c-password" name="password" type="password" [(ngModel)]="password" autocomplete="new-password" maxlength="100" aria-describedby="c-password-hint">
+            <span id="c-password-hint" class="hint">
+              Almenys {{ minPassword }} caràcters.
+              @if (target !== 'new') { Deixa-ho en blanc per mantenir l'actual; si la canvies, es tanquen les sessions obertes d'aquest compte. }
+            </span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Desant…' : 'Desa' }}</button>
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel·la</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (users() === null) {
+    <p role="status">Carregant comptes…</p>
+  } @else {
+    <ul class="list">
+      @for (u of users(); track u.id) {
+        <li class="card item">
+          <div class="main">
+            <h2>{{ u.name }}
+              <span class="badge" [attr.data-role]="u.role">{{ roleLabels[u.role] }}</span>
+              @if (u.is_current) { <span class="badge you">Ets tu</span> }
+            </h2>
+            <p><a [href]="'mailto:' + u.email">{{ u.email }}</a></p>
+            @if (u.created_at) { <p class="meta">Creat el {{ u.created_at | date: 'dd/MM/yyyy' }}</p> }
+          </div>
+          <div class="actions" role="group" [attr.aria-label]="'Gestiona el compte de ' + u.name">
+            <button type="button" class="btn btn-secondary" (click)="openEdit(u)">Edita</button>
+            @if (!u.is_current) {
+              @if (confirmingDelete() !== u.id) {
+                <button type="button" class="btn btn-danger" (click)="confirmingDelete.set(u.id)">Esborra</button>
+              } @else {
+                <p class="alert alert-error" role="alert">El compte de {{ u.name }} s'esborrarà per sempre i es tancaran les seves sessions.</p>
+                <button type="button" class="btn btn-danger" (click)="remove(u)">Confirma l'esborrat</button>
+                <button type="button" class="btn btn-secondary" (click)="confirmingDelete.set(null)">Cancel·la</button>
+              }
+            } @else {
+              <p class="hint">No pots esborrar el teu propi compte.</p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

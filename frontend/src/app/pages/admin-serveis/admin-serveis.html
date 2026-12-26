@@ -1,0 +1,115 @@
+<div class="container">
+  <div class="head">
+    <h1>Serveis</h1>
+    <p class="who">
+      {{ user()?.name }}
+      <button type="button" class="btn btn-secondary" (click)="logout()">Tanca la sessió</button>
+    </p>
+  </div>
+
+  <app-admin-nav current="serveis" />
+
+  <p>Catàleg que veuen els clients al web i al formulari de cita prèvia. Un servei desactivat deixa de sortir-hi, però es conserva l'historial de cites.</p>
+
+  @if (editing() === null) {
+    <p><button type="button" class="btn" (click)="openNew()">Nou servei</button></p>
+  }
+
+  <div role="status">
+    @if (info(); as m) { <p class="alert alert-ok">{{ m }}</p> }
+  </div>
+  @if (error(); as e) { <p class="alert alert-error" role="alert">{{ e }}</p> }
+
+  @if (editing(); as target) {
+    <section class="card form" aria-labelledby="serveis-form-titol">
+      <h2 id="serveis-form-titol" tabindex="-1">{{ target === 'new' ? 'Nou servei' : 'Edita «' + target.name + '»' }}</h2>
+      <p>Els camps amb * són obligatoris.</p>
+
+      @if (errors().length) {
+        <div class="alert alert-error" role="alert">
+          <p><strong>Cal corregir:</strong></p>
+          <ul>
+            @for (e of errors(); track $index) { <li>{{ e }}</li> }
+          </ul>
+        </div>
+      }
+
+      <form (ngSubmit)="save()" novalidate>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="s-name">Nom *</label>
+            <input id="s-name" name="name" type="text" [(ngModel)]="name" maxlength="80" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="s-duration">Durada orientativa (minuts) *</label>
+            <input id="s-duration" name="duration" type="number" [(ngModel)]="duration" min="15" max="480" step="5" inputmode="numeric">
+            <span class="hint">Entre 15 i 480 minuts.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="s-description">Descripció *</label>
+          <textarea id="s-description" name="description" rows="3" [(ngModel)]="description" maxlength="500"></textarea>
+          <span class="hint">Es mostra als clients a la pàgina de serveis.</span>
+        </div>
+
+        <fieldset class="block">
+          <legend>Tipus de vehicle *</legend>
+          <div class="field check">
+            <label><input type="checkbox" name="cotxe" [(ngModel)]="cotxe"><span>Cotxes</span></label>
+          </div>
+          <div class="field check">
+            <label><input type="checkbox" name="moto" [(ngModel)]="moto"><span>Motos</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field check">
+          <label><input type="checkbox" name="active" [(ngModel)]="active"><span>Actiu (surt al web i es pot reservar)</span></label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Desant…' : 'Desa' }}</button>
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">Cancel·la</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (services() === null) {
+    <p role="status">Carregant serveis…</p>
+  } @else if (services()!.length === 0) {
+    <p role="status">Encara no hi ha cap servei.</p>
+  } @else {
+    <ul class="list">
+      @for (s of services(); track s.id) {
+        <li class="card item" [attr.data-active]="s.active">
+          <div class="main">
+            <h2>{{ s.name }}
+              <span class="badge" [attr.data-active]="s.active">{{ s.active ? 'Actiu' : 'Desactivat' }}</span>
+            </h2>
+            <p>{{ s.description }}</p>
+            <p class="meta">
+              {{ s.duration_minutes }} min · {{ typesLabel(s) }} ·
+              {{ s.appointments_count }} {{ s.appointments_count === 1 ? 'cita' : 'cites' }}
+            </p>
+          </div>
+          <div class="actions" role="group" [attr.aria-label]="'Gestiona el servei ' + s.name">
+            <button type="button" class="btn btn-secondary" (click)="openEdit(s)">Edita</button>
+            <button type="button" class="btn btn-secondary" (click)="toggle(s)">{{ s.active ? 'Desactiva' : 'Activa' }}</button>
+            @if (s.appointments_count === 0) {
+              @if (confirmingDelete() !== s.id) {
+                <button type="button" class="btn btn-danger" (click)="confirmingDelete.set(s.id)">Esborra</button>
+              } @else {
+                <p class="alert alert-error" role="alert">El servei «{{ s.name }}» s'esborrarà per sempre.</p>
+                <button type="button" class="btn btn-danger" (click)="remove(s)">Confirma l'esborrat</button>
+                <button type="button" class="btn btn-secondary" (click)="confirmingDelete.set(null)">Cancel·la</button>
+              }
+            } @else {
+              <p class="hint">Té cites: no es pot esborrar, només desactivar.</p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

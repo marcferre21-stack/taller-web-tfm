@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from './auth.service';
 
 /** Menú de seccions del panell d'administració. */
 @Component({
@@ -11,6 +12,10 @@ import { RouterLink } from '@angular/router';
       <a routerLink="/admin/clients" [class.active]="current() === 'clients'" [attr.aria-current]="current() === 'clients' ? 'page' : null">Clients</a>
       <a routerLink="/admin/pressupostos" [class.active]="current() === 'pressupostos'" [attr.aria-current]="current() === 'pressupostos' ? 'page' : null">Pressupostos</a>
       <a routerLink="/admin/formularis" [class.active]="current() === 'formularis'" [attr.aria-current]="current() === 'formularis' ? 'page' : null">Formularis</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin/serveis" [class.active]="current() === 'serveis'" [attr.aria-current]="current() === 'serveis' ? 'page' : null">Serveis</a>
+        <a routerLink="/admin/comptes" [class.active]="current() === 'comptes'" [attr.aria-current]="current() === 'comptes' ? 'page' : null">Comptes</a>
+      }
     </nav>
   `,
   styles: `
@@ -20,5 +25,6 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class AdminNav {
-  readonly current = input.required<'cites' | 'clients' | 'pressupostos' | 'formularis'>();
+  protected readonly auth = inject(AuthService);
+  readonly current = input.required<'cites' | 'clients' | 'pressupostos' | 'formularis' | 'serveis' | 'comptes'>();
 }
