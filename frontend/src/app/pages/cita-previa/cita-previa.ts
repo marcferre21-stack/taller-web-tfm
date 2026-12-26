@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors as NgValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../api.service';
-import { dateCa } from '../../format';
+import { dateCa, dateLongCa } from '../../format';
 import { AppointmentCreated, AppointmentRequest, Service, Slot, ValidationErrors } from '../../models';
 import { BOOKING } from '../../site.config';
 
@@ -61,6 +61,8 @@ export class CitaPrevia {
   protected readonly maxDate = inDays(BOOKING.maxDaysAhead);
   protected readonly blockedDays = BOOKING.blockedDaysAhead;
   protected readonly minDateLabel = dateCa(this.minDate);
+  /** La data triada escrita en català sota el camp (el selector natiu usa l'idioma del navegador). */
+  protected readonly chosenDate = signal('');
 
   protected readonly form = this.fb.nonNullable.group({
     service_id: [0, [Validators.required, Validators.min(1)]],
@@ -87,7 +89,10 @@ export class CitaPrevia {
 
     // Quan canvia el servei o la data, es tornen a consultar les franges.
     this.form.controls.service_id.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadSlots());
-    this.form.controls.date.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadSlots());
+    this.form.controls.date.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+      this.chosenDate.set(value ? dateLongCa(value) : '');
+      this.loadSlots();
+    });
   }
 
   protected loadSlots(): void {
