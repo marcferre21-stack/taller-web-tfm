@@ -180,6 +180,40 @@ async function panelViews(browser, width) {
     await page.getByRole('link', { name: /Obre el pressupost/ }).first().click();
     await ready(page);
   });
+  await check('Panel: serveis', width, page, () => go(page, '/admin/serveis'));
+  await check('Panel: nou servei', width, page, async () => {
+    await go(page, '/admin/serveis');
+    await page.getByRole('button', { name: 'Nou servei', exact: true }).click();
+    await sleep(300);
+  });
+  await check('Panel: nou servei (amb errors)', width, page, async () => {
+    await go(page, '/admin/serveis');
+    await page.getByRole('button', { name: 'Nou servei', exact: true }).click();
+    await page.getByRole('button', { name: 'Desa', exact: true }).click();
+    await sleep(500);
+  });
+  await check('Panel: edita servei', width, page, async () => {
+    await go(page, '/admin/serveis');
+    await page.getByRole('button', { name: 'Edita', exact: true }).first().click();
+    await sleep(300);
+  });
+  await check('Panel: comptes', width, page, () => go(page, '/admin/comptes'));
+  await check('Panel: nou compte', width, page, async () => {
+    await go(page, '/admin/comptes');
+    await page.getByRole('button', { name: 'Nou compte', exact: true }).click();
+    await sleep(300);
+  });
+  await check('Panel: nou compte (amb errors)', width, page, async () => {
+    await go(page, '/admin/comptes');
+    await page.getByRole('button', { name: 'Nou compte', exact: true }).click();
+    await page.getByRole('button', { name: 'Desa', exact: true }).click();
+    await sleep(500);
+  });
+  await check('Panel: edita compte', width, page, async () => {
+    await go(page, '/admin/comptes');
+    await page.getByRole('button', { name: 'Edita', exact: true }).first().click();
+    await sleep(300);
+  });
   await ctx.close();
 }
 
